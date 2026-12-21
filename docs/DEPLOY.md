@@ -111,8 +111,22 @@ Wrangler affiche l'URL `https://runway-store.<compte>.workers.dev`. Ajoutez votr
 | `/admin` | page de connexion Cloudflare Access, puis tableau de bord |
 | `/sitemap.xml` | URLs produits + pages |
 | Commande test | numéro `RW-…`, page de confirmation, commande visible dans l'admin |
+| `curl -I https://boutique.runway.store/` | en-tête `content-security-policy` avec `default-src 'self'` |
+| Outils du navigateur → Réseau | uniquement des requêtes vers `boutique.runway.store` |
 
 Après une commande test, remettez le stock à niveau dans **Admin → Produits → Variantes**.
+
+### Ressources et en-têtes de sécurité
+
+- Aucune ressource externe : visuels sous `/assets/*` (dépôt) ou `/media/*` (R2),
+  polices système (Helvetica/Arial), aucun script tiers.
+- Pages HTML : CSP stricte + `X-Frame-Options: DENY` + `nosniff` + HSTS
+  (`src/lib/http.ts`).
+- Fichiers statiques : en-têtes via `public/_headers` (supporté par Workers
+  Static Assets), avec cache `max-age=3600` sous `/assets/*`.
+- Vérification automatique : `npm test` exécute `test/first-party.test.ts`, qui
+  échoue si une URL externe, une police distante ou une lecture de pixels canvas
+  réapparaît dans `public/` ou dans le seed SQL.
 
 ## 8. Sauvegardes et restauration D1
 

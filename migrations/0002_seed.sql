@@ -1,6 +1,7 @@
 -- RUNWAY — catalogue de démarrage (reprise de la façade « Try the Look »)
--- L'URL des visuels pointe vers l'hébergement d'origine ; remplacez-les depuis
--- /admin en uploadant vos propres fichiers dans R2 (binding MEDIA).
+-- Tous les visuels sont servis par le site lui-même (/assets/...) : aucun domaine
+-- tiers n'est contacté. Remplacez-les depuis /admin en déposant vos fichiers
+-- dans R2 (binding MEDIA → /media/...).
 
 INSERT OR IGNORE INTO products
   (id, handle, title, subtitle, vendor, description, details, price_cents, image_url, image_alt,
@@ -11,64 +12,64 @@ VALUES
    'Tige cuir pleine fleur et textile respirant
 Semelle intermédiaire Nike Air
 Finition façon défilé, édition limitée',
-   14900, 'https://reel-ref-try-the-look.vercel.app/assets/source-tatum-5-orbit-copy.webp', 'Air Jordan 12 Retro',
-   400, 400, 'Taille (EU)', 'active', 1, 1, 'Air Jordan 12 Retro — RUNWAY', 'Basket montante en cuir, amorti Nike Air. Édition lookbook RUNWAY.'),
+   14900, '/assets/products/tatum-5-orbit-copy.webp', 'Air Jordan 12 Retro',
+   800, 800, 'Taille (EU)', 'active', 1, 1, 'Air Jordan 12 Retro — RUNWAY', 'Basket montante en cuir, amorti Nike Air. Édition lookbook RUNWAY.'),
 
   (2, 'tshirt', 'Tshirt', 'Maille · Lookbook 01', 'Nike',
    'T-shirt en coton épais, coupe boxy et épaules tombées. La base de chaque look du défilé.',
    'Jersey de coton bio 220 g/m²
 Coupe boxy, épaules tombées
 Col côtelé renforcé',
-   19900, 'https://reel-ref-try-the-look.vercel.app/assets/source-tshirt.webp', 'Tshirt',
-   400, 563, 'Taille', 'active', 0, 2, 'Tshirt coton épais — RUNWAY', 'T-shirt boxy en coton bio 220 g/m², pièce du lookbook RUNWAY.'),
+   19900, '/assets/products/tshirt.webp', 'Tshirt',
+   800, 1000, 'Taille', 'active', 0, 2, 'Tshirt coton épais — RUNWAY', 'T-shirt boxy en coton bio 220 g/m², pièce du lookbook RUNWAY.'),
 
   (3, 'sweatshirt', 'Sweatshirt', 'Maille · Lookbook 01', 'Nike',
    'Sweat molleton à col rond, brossé à l''intérieur. Une pièce tranquille qui structure la silhouette.',
    'Molleton coton 380 g/m²
 Intérieur gratté doux
 Bords côtes élasthanne',
-   19900, 'https://reel-ref-try-the-look.vercel.app/assets/source-sweatshirt.webp', 'Sweatshirt',
-   400, 581, 'Taille', 'active', 0, 3, 'Sweatshirt molletonné — RUNWAY', 'Sweat col rond en molleton 380 g/m², coupe décontractée.'),
+   19900, '/assets/products/sweatshirt.webp', 'Sweatshirt',
+   800, 1000, 'Taille', 'active', 0, 3, 'Sweatshirt molletonné — RUNWAY', 'Sweat col rond en molleton 380 g/m², coupe décontractée.'),
 
   (4, 'tatum-5-orbit', 'Tatum 5 Orbit', 'Basket · Lookbook 02', 'Nike',
    'Basket basse, mesh technique et maintien latéral. Pensée pour la ville, née sur le terrain.',
    'Mesh technique et renforts soudés
 Amorti réactif, semelle crantée
 Langue rembourrée, laçage rapide',
-   14900, 'https://reel-ref-try-the-look.vercel.app/assets/source-tatum-5-orbit.webp', 'Tatum 5 Orbit',
-   400, 400, 'Taille (EU)', 'active', 1, 4, 'Tatum 5 Orbit — RUNWAY', 'Basket basse en mesh technique, amorti réactif.'),
+   14900, '/assets/products/tatum-5-orbit.svg', 'Tatum 5 Orbit',
+   800, 800, 'Taille (EU)', 'active', 1, 4, 'Tatum 5 Orbit — RUNWAY', 'Basket basse en mesh technique, amorti réactif.'),
 
   (5, 'hoodie-black', 'Hoodie Black', 'Maille · Lookbook 02', 'Nike',
    'Hoodie noir en molleton lourd, capuche doublée et cordon épais. Le noir qui tient le look.',
    'Molleton coton 420 g/m²
 Capuche doublée, cordon plat
 Poche kangourou, coupe droite',
-   19900, 'https://reel-ref-try-the-look.vercel.app/assets/source-hoodie-black.webp', 'Hoodie Black',
-   400, 536, 'Taille', 'active', 0, 5, 'Hoodie Black — RUNWAY', 'Hoodie noir en molleton 420 g/m², coupe droite.'),
+   19900, '/assets/products/hoodie-black.svg', 'Hoodie Black',
+   800, 1000, 'Taille', 'active', 0, 5, 'Hoodie Black — RUNWAY', 'Hoodie noir en molleton 420 g/m², coupe droite.'),
 
   (6, 'sweatshirt-plus', 'Sweatshirt Plus', 'Maille · Lookbook 03', 'Nike',
    'Sweat oversize en molleton épais, épaules larges et tombées. Volume maîtrisé, matière brute.',
    'Molleton coton 420 g/m²
 Coupe oversize, épaules tombées
 Ourlet large, col rond renforcé',
-   19900, 'https://reel-ref-try-the-look.vercel.app/assets/source-sweatshirt-plus.webp', 'Sweatshirt Plus',
-   400, 610, 'Taille', 'active', 0, 6, 'Sweatshirt Plus oversize — RUNWAY', 'Sweat oversize en molleton 420 g/m².'),
+   19900, '/assets/products/sweatshirt-plus.webp', 'Sweatshirt Plus',
+   800, 1000, 'Taille', 'active', 0, 6, 'Sweatshirt Plus oversize — RUNWAY', 'Sweat oversize en molleton 420 g/m².'),
 
   (7, 'hoodie', 'Hoodie', 'Maille · Lookbook 06', 'Nike',
    'Hoodie gris chiné, capuche simple et poche kangourou. La pièce du dimanche, portable toute la semaine.',
    'Molleton coton mélangé 380 g/m²
 Capuche simple, cordon assorti
 Poignets et taille côtelés',
-   19900, 'https://reel-ref-try-the-look.vercel.app/assets/source-hoodie.webp', 'Hoodie',
-   400, 555, 'Taille', 'active', 0, 7, 'Hoodie gris chiné — RUNWAY', 'Hoodie gris chiné en molleton 380 g/m².'),
+   19900, '/assets/products/hoodie.svg', 'Hoodie',
+   800, 1000, 'Taille', 'active', 0, 7, 'Hoodie gris chiné — RUNWAY', 'Hoodie gris chiné en molleton 380 g/m².'),
 
   (8, 'air-jordan-12-retro-copy', 'Luka 5', 'Basket · Lookbook 06', 'Nike',
    'Chaussure basse au maintien précis, cuir et textile superposés. Une ligne nette sous un denim large.',
    'Cuir et textile superposés
 Semelle extérieure en caoutchouc
 Maintien latéral renforcé',
-   14900, 'https://reel-ref-try-the-look.vercel.app/assets/source-air-jordan-12-retro-copy.webp', 'Luka 5',
-   400, 400, 'Taille (EU)', 'active', 0, 8, 'Luka 5 — RUNWAY', 'Basket basse en cuir et textile, semelle en caoutchouc.');
+   14900, '/assets/products/air-jordan-12-retro-copy.svg', 'Luka 5',
+   800, 800, 'Taille (EU)', 'active', 0, 8, 'Luka 5 — RUNWAY', 'Basket basse en cuir et textile, semelle en caoutchouc.');
 
 -- Variantes (la valeur de l'option est la taille ; l'id sert d'identifiant panier « v<id> »)
 INSERT OR IGNORE INTO variants (id, product_id, sku, option_value, stock, available, position) VALUES
@@ -116,12 +117,12 @@ INSERT OR IGNORE INTO variants (id, product_id, sku, option_value, stock, availa
 
 -- Looks du défilé
 INSERT OR IGNORE INTO looks (id, name, description, image_url, position) VALUES
-  (1, 'The City Edit', 'A charcoal knit and easy denim.', 'https://reel-ref-try-the-look.vercel.app/assets/original-look-1.webp', 0),
-  (2, 'Gallery Opening', 'A clean white tee and relaxed denim.', 'https://reel-ref-try-the-look.vercel.app/assets/original-look-5.webp', 1),
-  (3, 'Gallery Opening', 'Olive knitwear. A grounded palette.', 'https://reel-ref-try-the-look.vercel.app/assets/original-look-4.webp', 2),
-  (4, 'Studio Day', 'Black, white and laid-back denim.', 'https://reel-ref-try-the-look.vercel.app/assets/original-look-6.webp', 3),
-  (5, 'Studio Day', 'Burgundy layers. A tailored perspective.', 'https://reel-ref-try-the-look.vercel.app/assets/original-look-3.webp', 4),
-  (6, 'Studio Day', 'A grey crew and your favourite denim.', 'https://reel-ref-try-the-look.vercel.app/assets/original-look-2.webp', 5);
+  (1, 'The City Edit', 'A charcoal knit and easy denim.', '/assets/lookbook/look-1.webp', 0),
+  (2, 'Gallery Opening', 'A clean white tee and relaxed denim.', '/assets/lookbook/look-2.webp', 1),
+  (3, 'Gallery Opening', 'Olive knitwear. A grounded palette.', '/assets/lookbook/look-3.webp', 2),
+  (4, 'Studio Day', 'Black, white and laid-back denim.', '/assets/lookbook/look-4.webp', 3),
+  (5, 'Studio Day', 'Burgundy layers. A tailored perspective.', '/assets/lookbook/look-5.webp', 4),
+  (6, 'Studio Day', 'A grey crew and your favourite denim.', '/assets/lookbook/look-6.webp', 5);
 
 INSERT OR IGNORE INTO look_items (look_id, product_id, position) VALUES
   (1, 1, 0), (1, 2, 1), (1, 3, 2),

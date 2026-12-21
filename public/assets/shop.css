@@ -1,13 +1,5 @@
 /* RUNWAY — styles communs aux pages boutique (produit, collection, panier, checkout, admin). */
 
-@font-face {
-  font-family: Inter;
-  src: url("https://reel-ref-try-the-look.vercel.app/assets/inter-600.woff2") format("woff2");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
   color-scheme: light;
   --ink: #151413;
@@ -92,7 +84,7 @@ p { margin: 0; }
 }
 
 .brand {
-  font-family: Inter, var(--font);
+  font-family: var(--font);
   font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.34em;

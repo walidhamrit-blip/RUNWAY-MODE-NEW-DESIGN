@@ -44,13 +44,14 @@ Commandes utiles :
 
 ```bash
 npm run typecheck   # TypeScript strict
-npm test            # 53 tests (prix, remises, stock, panier, JWT Access, façade jsdom)
+npm test            # 61 tests (prix, remises, stock, panier, JWT Access, façade jsdom, ressources first-party)
 npm run db:studio   # inspecte les produits locaux
 ```
 
-> Les visuels de démonstration pointent vers l'hébergement d'origine. Uploadez vos
-> propres images depuis **Admin → Produits → Visuel** : elles partent dans R2 et sont
-> servies sous `/media/…`.
+> Les visuels de démonstration sont servis par le site lui-même
+> (`/assets/lookbook/look-1…6.webp`, `/assets/products/*.webp`) : aucun domaine tiers
+> n'est contacté. Pour utiliser vos propres photos, passez par
+> **Admin → Produits → Visuel** : elles sont stockées dans R2 et servies sous `/media/…`.
 
 ---
 
@@ -129,7 +130,35 @@ test/                    tests unitaires (vitest)
 docs/DEPLOY.md           mise en production pas à pas
 ```
 
-## 8. Limites connues / prochaines étapes
+## 8. Ressources 100 % first-party (sécurité)
+
+La page ne charge **aucune ressource externe** : pas de proxy d'images, pas de police
+distante, pas de CDN, et aucune lecture de pixels d'image (ni `crossOrigin` + `canvas`,
+ni `getImageData`). C'est volontaire : ces motifs déclenchent des alertes « menace »
+dans certains antivirus/proxys d'entreprise.
+
+En complément, le Worker envoie sur chaque page HTML une CSP stricte
+(`src/lib/http.ts` → `HTML_SECURITY_HEADERS`) :
+
+```
+default-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src 'self';
+style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self';
+form-action 'self'; frame-ancestors 'none'; frame-src 'none'; object-src 'none';
+worker-src 'self'; manifest-src 'self'; base-uri 'self'
+```
+
+Les fichiers statiques (`/assets/*`) reçoivent leurs en-têtes via `public/_headers`.
+Le test `test/first-party.test.ts` échoue si une URL externe, un `@font-face` distant,
+un `crossOrigin` ou un `getImageData` réapparaît dans la façade.
+
+Pour remplacer les visuels de démonstration :
+
+- **Looks du défilé** : déposez les images dans `public/assets/lookbook/` (WebP 1080×1920,
+  même cadrage pour tous) puis mettez à jour `looks.image_url` en D1.
+- **Produits** : **Admin → Produits → Visuel** (upload R2, servi sous `/media/…`).
+- `node scripts/generate-placeholders.mjs` régénère les visuels de secours SVG.
+
+## 9. Limites connues / prochaines étapes
 
 - Pas d'e-mail transactionnel intégré : utilisez `ORDER_WEBHOOK_URL` vers Resend/Make.
 - Pas de paiement carte natif (voir §4).

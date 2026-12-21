@@ -1,0 +1,10 @@
+# En-têtes des fichiers statiques servis directement par le serveur d'assets.
+# (Les pages rendues par le Worker ont leurs propres en-têtes, voir src/lib/http.ts)
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=()
+  Cross-Origin-Resource-Policy: same-origin
+
+/assets/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400

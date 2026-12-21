@@ -16,20 +16,33 @@ export const SECURITY_HEADERS: Record<string, string> = {
   "X-Frame-Options": "DENY",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy": "geolocation=(), microphone=(), camera=()",
+  "Cross-Origin-Resource-Policy": "same-origin",
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "X-XSS-Protection": "0",
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
 };
 
-/** CSP des pages boutique : polices et visuels peuvent venir du CDN historique. */
+/**
+ * CSP des pages boutique : tout est servi par le site lui-même (visuels dans
+ * /assets ou /media, aucune police ni script tiers). Les seules exceptions sont
+ * `data:` (placeholder SVG hors ligne) et `blob:` (aperçu local dans /admin).
+ */
 export const HTML_SECURITY_HEADERS: Record<string, string> = {
   ...SECURITY_HEADERS,
   "Content-Security-Policy": [
     "default-src 'self'",
-    "img-src 'self' data: blob: https:",
-    "font-src 'self' data: https:",
+    "img-src 'self' data: blob:",
+    "font-src 'self'",
+    "media-src 'self'",
     "style-src 'self' 'unsafe-inline'",
     "script-src 'self' 'unsafe-inline'",
     "connect-src 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
+    "frame-src 'none'",
+    "object-src 'none'",
+    "worker-src 'self'",
+    "manifest-src 'self'",
     "base-uri 'self'",
   ].join("; "),
 };

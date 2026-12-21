@@ -6,68 +6,50 @@
   <meta name="theme-color" content="#ffffff">
   <title>RUNWAY — Try the Look · Boutique</title>
   <meta name="description" content="Six looks, styled head to toe. Explore the runway, shop each piece solo or complete the look and save 10%.">
-  <link rel="preload" as="image" href="https://reel-ref-try-the-look.vercel.app/assets/model-1-640.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="/assets/lookbook/look-1.webp" fetchpriority="high">
   <!-- RUNWAY_BOOTSTRAP -->
   <link rel="stylesheet" href="/assets/runway-shell.css">
   <script>
-    /* Secours si l'antivirus / le pare-feu bloque le domaine des images :
-       1) nouvel essai via un proxy d'images, 2) aperçu hors-ligne intégré. */
+    /* Secours local : si un visuel ne se charge pas, il est remplacé par un
+       placeholder SVG généré sur place. Aucune requête réseau, aucune lecture
+       de pixels cross-origin : uniquement des tests DOM (complete/naturalWidth). */
     (function () {
-      function proxyUrl(u) {
-        try { return "https://images.weserv.nl/?url=" + encodeURIComponent(u.replace(/^https?:\/\//, "")) + "&output=webp"; }
-        catch (e) { return u; }
-      }
       function labelFor(img) {
         if (img.alt) return img.alt;
         var card = img.closest && img.closest("[data-title]");
         if (card) return card.getAttribute("data-title");
         var hero = img.closest && img.closest("[data-rw-hero]");
         if (hero && hero.getAttribute("data-name")) return hero.getAttribute("data-name");
-        var src = img.currentSrc || img.src || "";
-        if (src.indexOf("nike-logo") !== -1) return "NIKE";
         return "Runway";
       }
-      function kindFor(img) {
-        var src = img.currentSrc || img.src || "";
-        if (src.indexOf("nike-logo") !== -1) return "logo";
-        if (src.indexOf("model-") !== -1 || src.indexOf("original-look") !== -1) return "model";
-        return "product";
-      }
       function placeholder(img) {
-        var kind = kindFor(img);
         var label = labelFor(img).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        var bg = "#f4f4f2", fg = "#151413", muted = "#66625c";
-        var w = 400, h = 400, body = "", foot = "";
-        if (kind === "model") {
-          w = 640; h = 1138;
-          body = '<circle cx="320" cy="210" r="92" fill="' + fg + '" opacity="0.88"/>' +
-                 '<path d="M320 320c-95 0-138 62-143 148l-9 268c-2 52 52 62 66 14l34-138 8 330c2 58 82 58 86 0l10-330 34 138c14 48 68 38 66-14l-9-268c-5-86-48-148-143-148z" fill="' + fg + '" opacity="0.88"/>';
-          foot = '<text x="50%" y="1058" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="28" letter-spacing="4" fill="' + muted + '">' + label.toUpperCase() + '</text>' +
-                 '<text x="50%" y="1098" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="' + muted + '">aperçu hors ligne</text>';
-        } else if (kind === "logo") {
-          w = 200; h = 71;
-          body = '<text x="50%" y="52" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="44" font-weight="700" font-style="italic" fill="' + fg + '">NIKE</text>';
-        } else {
-          w = 400; h = 400;
-          body = '<rect x="70" y="105" width="260" height="190" rx="18" fill="' + fg + '" opacity="0.10"/>' +
-                 '<text x="50%" y="212" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="26" font-weight="600" fill="' + fg + '">' + label + '</text>';
-          foot = '<text x="50%" y="340" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="' + muted + '">aperçu hors ligne</text>';
+        if (img.closest && img.closest(".brand")) {
+          var word = '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="44" viewBox="0 0 220 44">' +
+            '<text x="0" y="32" font-family="Helvetica,Arial,sans-serif" font-size="26" font-weight="700" letter-spacing="9" fill="#151413">RUNWAY</text></svg>';
+          return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(word);
         }
-        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '"><rect width="100%" height="100%" fill="' + bg + '"/>' + body + foot + '</svg>';
+        var model = img.hasAttribute("data-model-image");
+        var w = model ? 1080 : 800;
+        var h = model ? 1920 : 1000;
+        var fg = "#151413";
+        var muted = "#66625c";
+        var bg = "#f4f4f2";
+        var body;
+        if (model) {
+          body = '<circle cx="540" cy="430" r="150" fill="' + fg + '" opacity="0.9"/>' +
+                 '<path d="M540 610c-158 0-230 104-238 248l-16 452c-4 88 88 104 112 24l56-232 14 552c3 98 139 98 146 0l17-552 56 232c24 80 116 64 112-24l-16-452c-8-144-80-248-238-248z" fill="' + fg + '" opacity="0.9"/>';
+        } else {
+          body = '<rect x="140" y="200" width="520" height="380" rx="36" fill="' + fg + '" opacity="0.1"/>' +
+                 '<text x="50%" y="415" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="52" font-weight="600" fill="' + fg + '">' + label + '</text>';
+        }
+        var foot = '<text x="50%" y="' + (h - 56) + '" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="30" fill="' + muted + '">aperçu hors ligne</text>';
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' +
+          '<rect width="100%" height="100%" fill="' + bg + '"/>' + body + foot + '</svg>';
         return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
       }
       window.__rwHandleImgError = function (img) {
         if (!img || img.tagName !== "IMG" || img.dataset.rwFallback) return;
-        var orig = img.currentSrc || img.src || "";
-        if (!img.dataset.rwProxy && orig.indexOf("reel-ref-try-the-look.vercel.app") !== -1) {
-          img.dataset.rwProxy = "1";
-          img.removeAttribute("srcset");
-          img.addEventListener("load", function () {
-            img.classList.add("is-decoded");
-          }, { once: true });
-          img.src = proxyUrl(orig);
-          return;
-        }
         img.dataset.rwFallback = "1";
         img.removeAttribute("srcset");
         img.src = placeholder(img);
@@ -86,14 +68,6 @@
     })();
   </script>
   <style>
-    @font-face {
-      font-family: Inter;
-      src: url("https://reel-ref-try-the-look.vercel.app/assets/inter-600.woff2") format("woff2");
-      font-weight: 600;
-      font-style: normal;
-      font-display: swap;
-    }
-
     :root {
       color-scheme: light;
       --font-body--family: Helvetica, Arial, sans-serif;
@@ -177,8 +151,8 @@
 
     .site-header .brand img {
       display: block;
-      width: 68px;
-      height: 24px;
+      width: 110px;
+      height: 22px;
       object-fit: contain;
     }
 
@@ -188,7 +162,7 @@
       gap: 28px;
       font-size: 14px;
       font-weight: 600;
-      font-family: Inter, Helvetica, Arial, sans-serif;
+      font-family: var(--font-heading--family, Helvetica), Arial, sans-serif;
     }
 
     .site-header nav a {
@@ -629,7 +603,7 @@
     .rw__art {
       position: absolute;
       inset: 0;
-      transform: translateY(calc(var(--rw-foot, 0) * 100%));
+      transform: translateY(calc(var(--rw-foot, 0.068) * 100%));
     }
 
     .rw__art img {
@@ -2386,7 +2360,7 @@
       }
 
       .site-header .brand img {
-        width: 48px;
+        width: 84px;
         height: 17px;
       }
 
@@ -2744,7 +2718,7 @@
 <body>
   <header class="site-header" data-rw-header>
     <a href="/" class="brand" aria-label="RUNWAY — accueil">
-      <img src="https://reel-ref-try-the-look.vercel.app/assets/nike-logo.svg" width="68" height="24" alt="Nike">
+      <img src="/assets/brand/runway-wordmark.svg" width="110" height="22" alt="RUNWAY">
     </a>
     <nav aria-label="Main navigation">
       <a href="/" aria-current="page">Défilé</a>
@@ -2811,7 +2785,7 @@
                   <span class="rw__shadow"></span>
                   <div class="rw__figure" style="--rw-ar:0.5625">
                     <div class="rw__art">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/model-1-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-1-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-1.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" data-model-image alt="The City Edit">
+                      <img src="/assets/lookbook/look-1.webp" loading="eager" decoding="async" width="1080" height="1920" draggable="false" data-model-image alt="The City Edit">
                       <button class="rw__hit" type="button" data-rw-go="0" aria-label="Look 1: The City Edit" tabindex="-1"></button>
                     </div>
                   </div>
@@ -2821,7 +2795,7 @@
                   <span class="rw__shadow"></span>
                   <div class="rw__figure" style="--rw-ar:0.5625">
                     <div class="rw__art">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/model-5-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-5-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-5.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" data-model-image alt="Gallery Opening">
+                      <img src="/assets/lookbook/look-2.webp" loading="eager" decoding="async" width="1080" height="1920" draggable="false" data-model-image alt="Gallery Opening">
                       <button class="rw__hit" type="button" data-rw-go="1" aria-label="Look 2: Gallery Opening" tabindex="-1"></button>
                     </div>
                   </div>
@@ -2831,7 +2805,7 @@
                   <span class="rw__shadow"></span>
                   <div class="rw__figure" style="--rw-ar:0.5625">
                     <div class="rw__art">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/model-4-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-4-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-4.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" data-model-image alt="Gallery Opening">
+                      <img src="/assets/lookbook/look-3.webp" loading="eager" decoding="async" width="1080" height="1920" draggable="false" data-model-image alt="Gallery Opening">
                       <button class="rw__hit" type="button" data-rw-go="2" aria-label="Look 3: Gallery Opening" tabindex="-1"></button>
                     </div>
                   </div>
@@ -2841,7 +2815,7 @@
                   <span class="rw__shadow"></span>
                   <div class="rw__figure" style="--rw-ar:0.5625">
                     <div class="rw__art">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/model-6-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-6-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-6.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" data-model-image alt="Studio Day">
+                      <img src="/assets/lookbook/look-4.webp" loading="eager" decoding="async" width="1080" height="1920" draggable="false" data-model-image alt="Studio Day">
                       <button class="rw__hit" type="button" data-rw-go="3" aria-label="Look 4: Studio Day" tabindex="-1"></button>
                     </div>
                   </div>
@@ -2851,7 +2825,7 @@
                   <span class="rw__shadow"></span>
                   <div class="rw__figure" style="--rw-ar:0.5625">
                     <div class="rw__art">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/model-3-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-3-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-3.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" data-model-image alt="Studio Day">
+                      <img src="/assets/lookbook/look-5.webp" loading="eager" decoding="async" width="1080" height="1920" draggable="false" data-model-image alt="Studio Day">
                       <button class="rw__hit" type="button" data-rw-go="4" aria-label="Look 5: Studio Day" tabindex="-1"></button>
                     </div>
                   </div>
@@ -2861,7 +2835,7 @@
                   <span class="rw__shadow"></span>
                   <div class="rw__figure" style="--rw-ar:0.5625">
                     <div class="rw__art">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/model-2-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-2-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-2.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" data-model-image alt="Studio Day">
+                      <img src="/assets/lookbook/look-6.webp" loading="eager" decoding="async" width="1080" height="1920" draggable="false" data-model-image alt="Studio Day">
                       <button class="rw__hit" type="button" data-rw-go="5" aria-label="Look 6: Studio Day" tabindex="-1"></button>
                     </div>
                   </div>
@@ -2870,12 +2844,12 @@
 
               <div class="rw__heroes" data-rw-heroes>
                 <!-- Hero 0 -->
-                <div class="rw__hero is-on" data-rw-hero data-index="0" data-name="The City Edit" data-label="Look 1: The City Edit" data-probe="https://reel-ref-try-the-look.vercel.app/assets/model-1-640.webp">
+                <div class="rw__hero is-on" data-rw-hero data-index="0" data-name="The City Edit" data-label="Look 1: The City Edit">
                   <div class="rw__morph">
                     <span class="rw__shadow"></span>
                     <div class="rw__figure" style="--rw-ar:0.5625">
                       <div class="rw__art">
-                        <img src="https://reel-ref-try-the-look.vercel.app/assets/model-1-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-1-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-1.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" data-model-image alt="The City Edit">
+                        <img src="/assets/lookbook/look-1.webp" loading="eager" decoding="async" width="1080" height="1920" draggable="false" data-model-image alt="The City Edit">
                         <button class="rw__zoom" type="button" data-rw-zoom aria-label="View look: The City Edit" tabindex="0"></button>
                         <div class="rw__pins">
                           <button class="rw__pin" type="button" data-rw-pin="1" data-tip="Air Jordan 12 Retro" style="left:47%;top:27%;--pi:1" aria-label="1: Air Jordan 12 Retro" tabindex="-1"><span class="rw__pin-dot">1</span></button>
@@ -2887,12 +2861,12 @@
                   </div>
                 </div>
                 <!-- Hero 1 -->
-                <div class="rw__hero" data-rw-hero data-index="1" data-name="Gallery Opening" data-label="Look 2: Gallery Opening" data-probe="https://reel-ref-try-the-look.vercel.app/assets/model-5-640.webp" aria-hidden="true">
+                <div class="rw__hero" data-rw-hero data-index="1" data-name="Gallery Opening" data-label="Look 2: Gallery Opening" aria-hidden="true">
                   <div class="rw__morph">
                     <span class="rw__shadow"></span>
                     <div class="rw__figure" style="--rw-ar:0.5625">
                       <div class="rw__art">
-                        <img src="https://reel-ref-try-the-look.vercel.app/assets/model-5-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-5-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-5.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" data-model-image alt="Gallery Opening">
+                        <img src="/assets/lookbook/look-2.webp" loading="eager" decoding="async" width="1080" height="1920" draggable="false" data-model-image alt="Gallery Opening">
                         <button class="rw__zoom" type="button" data-rw-zoom aria-label="View look: Gallery Opening" tabindex="-1"></button>
                         <div class="rw__pins">
                           <button class="rw__pin" type="button" data-rw-pin="1" data-tip="Tatum 5 Orbit" style="left:50%;top:28%;--pi:1" aria-label="1: Tatum 5 Orbit" tabindex="-1"><span class="rw__pin-dot">1</span></button>
@@ -2904,12 +2878,12 @@
                   </div>
                 </div>
                 <!-- Hero 2 -->
-                <div class="rw__hero" data-rw-hero data-index="2" data-name="Gallery Opening" data-label="Look 3: Gallery Opening" data-probe="https://reel-ref-try-the-look.vercel.app/assets/model-4-640.webp" aria-hidden="true">
+                <div class="rw__hero" data-rw-hero data-index="2" data-name="Gallery Opening" data-label="Look 3: Gallery Opening" aria-hidden="true">
                   <div class="rw__morph">
                     <span class="rw__shadow"></span>
                     <div class="rw__figure" style="--rw-ar:0.5625">
                       <div class="rw__art">
-                        <img src="https://reel-ref-try-the-look.vercel.app/assets/model-4-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-4-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-4.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" data-model-image alt="Gallery Opening">
+                        <img src="/assets/lookbook/look-3.webp" loading="eager" decoding="async" width="1080" height="1920" draggable="false" data-model-image alt="Gallery Opening">
                         <button class="rw__zoom" type="button" data-rw-zoom aria-label="View look: Gallery Opening" tabindex="-1"></button>
                         <div class="rw__pins">
                           <button class="rw__pin" type="button" data-rw-pin="1" data-tip="Sweatshirt Plus" style="left:50%;top:28%;--pi:1" aria-label="1: Sweatshirt Plus" tabindex="-1"><span class="rw__pin-dot">1</span></button>
@@ -2921,12 +2895,12 @@
                   </div>
                 </div>
                 <!-- Hero 3 -->
-                <div class="rw__hero" data-rw-hero data-index="3" data-name="Studio Day" data-label="Look 4: Studio Day" data-probe="https://reel-ref-try-the-look.vercel.app/assets/model-6-640.webp" aria-hidden="true">
+                <div class="rw__hero" data-rw-hero data-index="3" data-name="Studio Day" data-label="Look 4: Studio Day" aria-hidden="true">
                   <div class="rw__morph">
                     <span class="rw__shadow"></span>
                     <div class="rw__figure" style="--rw-ar:0.5625">
                       <div class="rw__art">
-                        <img src="https://reel-ref-try-the-look.vercel.app/assets/model-6-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-6-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-6.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" data-model-image alt="Studio Day">
+                        <img src="/assets/lookbook/look-4.webp" loading="eager" decoding="async" width="1080" height="1920" draggable="false" data-model-image alt="Studio Day">
                         <button class="rw__zoom" type="button" data-rw-zoom aria-label="View look: Studio Day" tabindex="-1"></button>
                         <div class="rw__pins">
                           <button class="rw__pin" type="button" data-rw-pin="1" data-tip="Hoodie Black" style="left:50%;top:28%;--pi:1" aria-label="1: Hoodie Black" tabindex="-1"><span class="rw__pin-dot">1</span></button>
@@ -2938,12 +2912,12 @@
                   </div>
                 </div>
                 <!-- Hero 4 -->
-                <div class="rw__hero" data-rw-hero data-index="4" data-name="Studio Day" data-label="Look 5: Studio Day" data-probe="https://reel-ref-try-the-look.vercel.app/assets/model-3-640.webp" aria-hidden="true">
+                <div class="rw__hero" data-rw-hero data-index="4" data-name="Studio Day" data-label="Look 5: Studio Day" aria-hidden="true">
                   <div class="rw__morph">
                     <span class="rw__shadow"></span>
                     <div class="rw__figure" style="--rw-ar:0.5625">
                       <div class="rw__art">
-                        <img src="https://reel-ref-try-the-look.vercel.app/assets/model-3-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-3-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-3.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" data-model-image alt="Studio Day">
+                        <img src="/assets/lookbook/look-5.webp" loading="eager" decoding="async" width="1080" height="1920" draggable="false" data-model-image alt="Studio Day">
                         <button class="rw__zoom" type="button" data-rw-zoom aria-label="View look: Studio Day" tabindex="-1"></button>
                         <div class="rw__pins">
                           <button class="rw__pin" type="button" data-rw-pin="1" data-tip="Sweatshirt" style="left:50%;top:28%;--pi:1" aria-label="1: Sweatshirt" tabindex="-1"><span class="rw__pin-dot">1</span></button>
@@ -2955,12 +2929,12 @@
                   </div>
                 </div>
                 <!-- Hero 5 -->
-                <div class="rw__hero" data-rw-hero data-index="5" data-name="Studio Day" data-label="Look 6: Studio Day" data-probe="https://reel-ref-try-the-look.vercel.app/assets/model-2-640.webp" aria-hidden="true">
+                <div class="rw__hero" data-rw-hero data-index="5" data-name="Studio Day" data-label="Look 6: Studio Day" aria-hidden="true">
                   <div class="rw__morph">
                     <span class="rw__shadow"></span>
                     <div class="rw__figure" style="--rw-ar:0.5625">
                       <div class="rw__art">
-                        <img src="https://reel-ref-try-the-look.vercel.app/assets/model-2-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-2-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-2.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" data-model-image alt="Studio Day">
+                        <img src="/assets/lookbook/look-6.webp" loading="eager" decoding="async" width="1080" height="1920" draggable="false" data-model-image alt="Studio Day">
                         <button class="rw__zoom" type="button" data-rw-zoom aria-label="View look: Studio Day" tabindex="-1"></button>
                         <div class="rw__pins">
                           <button class="rw__pin" type="button" data-rw-pin="1" data-tip="Hoodie" style="left:50%;top:28%;--pi:1" aria-label="1: Hoodie" tabindex="-1"><span class="rw__pin-dot">1</span></button>
@@ -3133,189 +3107,133 @@
   <script defer>
     (() => {
       const SECTION_ID = "template--28035983671601__the_runway_wdM8BG";
-      const ASSET_BASE = "https://reel-ref-try-the-look.vercel.app/assets/";
       const FALLBACK_CATALOG = {
+        // Copie locale du catalogue, utilisée uniquement si le Worker n'a pas
+        // injecté de données (fichier ouvert hors ligne). 100 % first-party.
         looks: [
-          { name: "The City Edit", description: "A charcoal knit and easy denim.", image: ASSET_BASE + "original-look-1.webp", products: ["tatum-5-orbit-copy", "tshirt", "sweatshirt"] },
-          { name: "Gallery Opening", description: "A clean white tee and relaxed denim.", image: ASSET_BASE + "original-look-5.webp", products: ["tatum-5-orbit", "hoodie-black", "tshirt"] },
-          { name: "Gallery Opening", description: "Olive knitwear. A grounded palette.", image: ASSET_BASE + "original-look-4.webp", products: ["sweatshirt-plus", "tatum-5-orbit", "tshirt"] },
-          { name: "Studio Day", description: "Black, white and laid-back denim.", image: ASSET_BASE + "original-look-6.webp", products: ["hoodie-black", "tatum-5-orbit-copy", "tshirt"] },
-          { name: "Studio Day", description: "Burgundy layers. A tailored perspective.", image: ASSET_BASE + "original-look-3.webp", products: ["sweatshirt", "tatum-5-orbit", "tshirt"] },
-          { name: "Studio Day", description: "A grey crew and your favourite denim.", image: ASSET_BASE + "original-look-2.webp", products: ["hoodie", "air-jordan-12-retro-copy", "tshirt"] }
+          { name: "The City Edit", description: "A charcoal knit and easy denim.", image: "/assets/lookbook/look-1.webp", products: ["tatum-5-orbit-copy","tshirt","sweatshirt"] },
+          { name: "Gallery Opening", description: "A clean white tee and relaxed denim.", image: "/assets/lookbook/look-2.webp", products: ["tatum-5-orbit","hoodie-black","tshirt"] },
+          { name: "Gallery Opening", description: "Olive knitwear. A grounded palette.", image: "/assets/lookbook/look-3.webp", products: ["sweatshirt-plus","tatum-5-orbit","tshirt"] },
+          { name: "Studio Day", description: "Black, white and laid-back denim.", image: "/assets/lookbook/look-4.webp", products: ["hoodie-black","tatum-5-orbit-copy","tshirt"] },
+          { name: "Studio Day", description: "Burgundy layers. A tailored perspective.", image: "/assets/lookbook/look-5.webp", products: ["sweatshirt","tatum-5-orbit","tshirt"] },
+          { name: "Studio Day", description: "A grey crew and your favourite denim.", image: "/assets/lookbook/look-6.webp", products: ["hoodie","air-jordan-12-retro-copy","tshirt"] }
         ],
         items: [
           {
-            id: "tatum-5-orbit-copy",
-            name: "Air Jordan 12 Retro",
-            type: "From the original lookbook",
-            vendor: "Nikey | Password: 1",
-            optionLegend: "Shoe size",
-            price: 149.0,
-            image: ASSET_BASE + "source-tatum-5-orbit-copy.webp",
-            natW: 400,
-            natH: 400,
-            sheetH: 160,
-            sizes: ["40", "41", "42", "43", "44", "45", "46"],
+            id: "tatum-5-orbit-copy", name: "Air Jordan 12 Retro", type: "Basket · Lookbook 01", vendor: "Nike",
+            optionLegend: "Taille (EU)", price: 149, priceCents: 14900,
+            image: "/assets/products/tatum-5-orbit-copy.webp", natW: 800, natH: 800, sheetH: 160,
+            sizes: ["40","41","42","43","44","45","46"],
             variants: [
-              { id: 57015167025457, a: true, o: ["40"] },
-              { id: 57015167058225, a: true, o: ["41"] },
-              { id: 57015167090993, a: true, o: ["42"] },
-              { id: 57015167123761, a: true, o: ["43"] },
-              { id: 57015167156529, a: true, o: ["44"] },
-              { id: 57015167189297, a: true, o: ["45"] },
-              { id: 57015167222065, a: true, o: ["46"] }
+              { id: "v1", a: true, o: ["40"], stock: 6 },
+              { id: "v2", a: true, o: ["41"], stock: 8 },
+              { id: "v3", a: true, o: ["42"], stock: 10 },
+              { id: "v4", a: true, o: ["43"], stock: 9 },
+              { id: "v5", a: true, o: ["44"], stock: 7 },
+              { id: "v6", a: true, o: ["45"], stock: 5 },
+              { id: "v7", a: true, o: ["46"], stock: 3 }
             ],
             url: "/products/tatum-5-orbit-copy"
           },
           {
-            id: "tshirt",
-            name: "Tshirt",
-            type: "From the original lookbook",
-            vendor: "Nike",
-            optionLegend: "Size",
-            price: 199.0,
-            image: ASSET_BASE + "source-tshirt.webp",
-            natW: 400,
-            natH: 563,
-            sheetH: 225,
-            sizes: ["S", "L", "M", "XL"],
+            id: "tshirt", name: "Tshirt", type: "Maille · Lookbook 01", vendor: "Nike",
+            optionLegend: "Taille", price: 199, priceCents: 19900,
+            image: "/assets/products/tshirt.webp", natW: 800, natH: 1000, sheetH: 200,
+            sizes: ["S","L","M","XL"],
             variants: [
-              { id: 56835911582001, a: true, o: ["S"] },
-              { id: 56835911614769, a: true, o: ["L"] },
-              { id: 56835911647537, a: true, o: ["M"] },
-              { id: 56835911680305, a: true, o: ["XL"] }
+              { id: "v8", a: true, o: ["S"], stock: 14 },
+              { id: "v9", a: true, o: ["L"], stock: 12 },
+              { id: "v10", a: false, o: ["M"], stock: 0 },
+              { id: "v11", a: true, o: ["XL"], stock: 9 }
             ],
             url: "/products/tshirt"
           },
           {
-            id: "sweatshirt",
-            name: "Sweatshirt",
-            type: "From the original lookbook",
-            vendor: "Nike",
-            optionLegend: "Size",
-            price: 199.0,
-            image: ASSET_BASE + "source-sweatshirt.webp",
-            natW: 400,
-            natH: 581,
-            sheetH: 232,
-            sizes: ["S", "L", "M", "XL"],
+            id: "sweatshirt", name: "Sweatshirt", type: "Maille · Lookbook 01", vendor: "Nike",
+            optionLegend: "Taille", price: 199, priceCents: 19900,
+            image: "/assets/products/sweatshirt.webp", natW: 800, natH: 1000, sheetH: 200,
+            sizes: ["S","L","M","XL"],
             variants: [
-              { id: 56835806396721, a: true, o: ["S"] },
-              { id: 56835806429489, a: true, o: ["L"] },
-              { id: 56835806462257, a: true, o: ["M"] },
-              { id: 56835806495025, a: true, o: ["XL"] }
+              { id: "v12", a: true, o: ["S"], stock: 10 },
+              { id: "v13", a: true, o: ["L"], stock: 11 },
+              { id: "v14", a: true, o: ["M"], stock: 12 },
+              { id: "v15", a: true, o: ["XL"], stock: 6 }
             ],
             url: "/products/sweatshirt"
           },
           {
-            id: "tatum-5-orbit",
-            name: "Tatum 5 Orbit",
-            type: "From the original lookbook",
-            vendor: "Nikey | Password: 1",
-            optionLegend: "Shoe size",
-            price: 149.0,
-            image: ASSET_BASE + "source-tatum-5-orbit.webp",
-            natW: 400,
-            natH: 400,
-            sheetH: 160,
-            sizes: ["40", "41", "42", "43", "44", "45", "46"],
+            id: "tatum-5-orbit", name: "Tatum 5 Orbit", type: "Basket · Lookbook 02", vendor: "Nike",
+            optionLegend: "Taille (EU)", price: 149, priceCents: 14900,
+            image: "/assets/products/tatum-5-orbit.svg", natW: 800, natH: 800, sheetH: 160,
+            sizes: ["40","41","42","43","44","45","46"],
             variants: [
-              { id: 57015166730545, a: true, o: ["40"] },
-              { id: 57015166763313, a: true, o: ["41"] },
-              { id: 57015166796081, a: true, o: ["42"] },
-              { id: 57015166828849, a: true, o: ["43"] },
-              { id: 57015166861617, a: true, o: ["44"] },
-              { id: 57015166894385, a: true, o: ["45"] },
-              { id: 57015166927153, a: true, o: ["46"] }
+              { id: "v16", a: true, o: ["40"], stock: 5 },
+              { id: "v17", a: true, o: ["41"], stock: 7 },
+              { id: "v18", a: true, o: ["42"], stock: 9 },
+              { id: "v19", a: true, o: ["43"], stock: 8 },
+              { id: "v20", a: true, o: ["44"], stock: 6 },
+              { id: "v21", a: true, o: ["45"], stock: 4 },
+              { id: "v22", a: true, o: ["46"], stock: 2 }
             ],
             url: "/products/tatum-5-orbit"
           },
           {
-            id: "hoodie-black",
-            name: "Hoodie Black",
-            type: "From the original lookbook",
-            vendor: "Nike",
-            optionLegend: "Size",
-            price: 199.0,
-            image: ASSET_BASE + "source-hoodie-black.webp",
-            natW: 400,
-            natH: 536,
-            sheetH: 214,
-            sizes: ["S", "L", "M", "XL"],
+            id: "hoodie-black", name: "Hoodie Black", type: "Maille · Lookbook 02", vendor: "Nike",
+            optionLegend: "Taille", price: 199, priceCents: 19900,
+            image: "/assets/products/hoodie-black.svg", natW: 800, natH: 1000, sheetH: 200,
+            sizes: ["S","L","M","XL"],
             variants: [
-              { id: 56836251681073, a: true, o: ["S"] },
-              { id: 56836251713841, a: true, o: ["L"] },
-              { id: 56836251746609, a: true, o: ["M"] },
-              { id: 56836251779377, a: true, o: ["XL"] }
+              { id: "v23", a: true, o: ["S"], stock: 11 },
+              { id: "v24", a: true, o: ["L"], stock: 13 },
+              { id: "v25", a: true, o: ["M"], stock: 10 },
+              { id: "v26", a: true, o: ["XL"], stock: 7 }
             ],
             url: "/products/hoodie-black"
           },
           {
-            id: "sweatshirt-plus",
-            name: "Sweatshirt Plus",
-            type: "From the original lookbook",
-            vendor: "Nike",
-            optionLegend: "Size",
-            price: 199.0,
-            image: ASSET_BASE + "source-sweatshirt-plus.webp",
-            natW: 400,
-            natH: 610,
-            sheetH: 244,
-            sizes: ["S", "L", "M", "XL"],
+            id: "sweatshirt-plus", name: "Sweatshirt Plus", type: "Maille · Lookbook 03", vendor: "Nike",
+            optionLegend: "Taille", price: 199, priceCents: 19900,
+            image: "/assets/products/sweatshirt-plus.webp", natW: 800, natH: 1000, sheetH: 200,
+            sizes: ["S","L","M","XL"],
             variants: [
-              { id: 56836143743281, a: true, o: ["S"] },
-              { id: 56836143776049, a: true, o: ["L"] },
-              { id: 56836143808817, a: true, o: ["M"] },
-              { id: 56836143841585, a: true, o: ["XL"] }
+              { id: "v27", a: true, o: ["S"], stock: 8 },
+              { id: "v28", a: true, o: ["L"], stock: 9 },
+              { id: "v29", a: true, o: ["M"], stock: 8 },
+              { id: "v30", a: true, o: ["XL"], stock: 5 }
             ],
             url: "/products/sweatshirt-plus"
           },
           {
-            id: "hoodie",
-            name: "Hoodie",
-            type: "From the original lookbook",
-            vendor: "Nike",
-            optionLegend: "Size",
-            price: 199.0,
-            image: ASSET_BASE + "source-hoodie.webp",
-            natW: 400,
-            natH: 555,
-            sheetH: 222,
-            sizes: ["S", "L", "M", "XL"],
+            id: "hoodie", name: "Hoodie", type: "Maille · Lookbook 06", vendor: "Nike",
+            optionLegend: "Taille", price: 199, priceCents: 19900,
+            image: "/assets/products/hoodie.svg", natW: 800, natH: 1000, sheetH: 200,
+            sizes: ["S","L","M","XL"],
             variants: [
-              { id: 56836002185521, a: true, o: ["S"] },
-              { id: 56836002218289, a: true, o: ["L"] },
-              { id: 56836002251057, a: true, o: ["M"] },
-              { id: 56836002283825, a: true, o: ["XL"] }
+              { id: "v31", a: true, o: ["S"], stock: 12 },
+              { id: "v32", a: true, o: ["L"], stock: 12 },
+              { id: "v33", a: true, o: ["M"], stock: 9 },
+              { id: "v34", a: true, o: ["XL"], stock: 6 }
             ],
             url: "/products/hoodie"
           },
           {
-            id: "air-jordan-12-retro-copy",
-            name: "Luka 5",
-            type: "From the original lookbook",
-            vendor: "Nikey | Password: 1",
-            optionLegend: "Shoe size",
-            price: 149.0,
-            image: ASSET_BASE + "source-air-jordan-12-retro-copy.webp",
-            natW: 400,
-            natH: 400,
-            sheetH: 160,
-            sizes: ["40", "41", "42", "43", "44", "45", "46"],
+            id: "air-jordan-12-retro-copy", name: "Luka 5", type: "Basket · Lookbook 06", vendor: "Nike",
+            optionLegend: "Taille (EU)", price: 149, priceCents: 14900,
+            image: "/assets/products/air-jordan-12-retro-copy.svg", natW: 800, natH: 800, sheetH: 160,
+            sizes: ["40","41","42","43","44","45","46"],
             variants: [
-              { id: 57015176364337, a: true, o: ["40"] },
-              { id: 57015176397105, a: true, o: ["41"] },
-              { id: 57015176429873, a: true, o: ["42"] },
-              { id: 57015176462641, a: true, o: ["43"] },
-              { id: 57015176495409, a: true, o: ["44"] },
-              { id: 57015176528177, a: true, o: ["45"] },
-              { id: 57015176560945, a: true, o: ["46"] }
+              { id: "v35", a: true, o: ["40"], stock: 4 },
+              { id: "v36", a: true, o: ["41"], stock: 6 },
+              { id: "v37", a: true, o: ["42"], stock: 8 },
+              { id: "v38", a: true, o: ["43"], stock: 7 },
+              { id: "v39", a: true, o: ["44"], stock: 5 },
+              { id: "v40", a: true, o: ["45"], stock: 3 },
+              { id: "v41", a: true, o: ["46"], stock: 2 }
             ],
             url: "/products/air-jordan-12-retro-copy"
           }
         ]
       };
-
       const LOOK_KEYS = ["bndthK", "XckgG6", "rLfAhC", "FKg67q", "8KREEE", "N3bfm9"];
       const LOOK_TAGS = {
         "1:1": "New", // Look 2, item 2 (Hoodie Black)
@@ -3866,7 +3784,6 @@
 
           // Decode model images & feet probe
           this.initImages();
-          this.probeFeet();
 
           // Custom cursor setup
           this.initCursor();
@@ -4001,52 +3918,6 @@
             } else {
               img.addEventListener("load", () => mark(img), { once: true });
             }
-          });
-        }
-
-        probeFeet() {
-          this.heroes.forEach((hero) => {
-            const url = hero.dataset.probe;
-            const lookIdx = Number(hero.dataset.index);
-            if (!url) return;
-            const img = new Image();
-            img.crossOrigin = "anonymous";
-            img.onload = () => {
-              try {
-                const pw = 48;
-                const ph = Math.max(1, Math.round((img.naturalHeight / img.naturalWidth) * pw));
-                const canvas = document.createElement("canvas");
-                canvas.width = pw;
-                canvas.height = ph;
-                const ctx = canvas.getContext("2d");
-                if (!ctx) return;
-                ctx.drawImage(img, 0, 0, pw, ph);
-                const data = ctx.getImageData(0, 0, pw, ph).data;
-                let lastRow = ph - 1;
-                outer: for (let y = ph - 1; y >= 0; y--) {
-                  const rowOffset = y * pw * 4;
-                  for (let x = 0; x < pw; x++) {
-                    if (data[rowOffset + x * 4 + 3] > 40) {
-                      lastRow = y;
-                      break outer;
-                    }
-                  }
-                }
-                const foot = this.clamp((ph - 1 - lastRow) / ph, 0, 0.4);
-                const val = foot.toFixed(4);
-                const heroFig = hero.querySelector(".rw__figure");
-                if (heroFig) heroFig.style.setProperty("--rw-foot", val);
-                for (const b of this.bodies) {
-                  if (b.look === lookIdx) {
-                    const bFig = b.el.querySelector(".rw__figure");
-                    if (bFig) bFig.style.setProperty("--rw-foot", val);
-                  }
-                }
-              } catch {
-                // Tainted canvas keeps offset 0
-              }
-            };
-            img.src = url;
           });
         }
 
