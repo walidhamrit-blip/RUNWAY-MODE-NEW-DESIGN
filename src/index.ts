@@ -297,8 +297,9 @@ ${urls.map((entry) => `  <url><loc>${escapeHtml(entry.loc)}</loc><priority>${ent
     return html(renderCheckoutPage({ settings, origin }));
   }
 
-  if (path === "/order/lookup" && method === "POST") {
-    return handleOrderLookup(request, env);
+  if (path === "/order/lookup") {
+    if (method === "POST") return handleOrderLookup(request, env);
+    return redirect("/pages/suivi", 302);
   }
 
   if (path.startsWith("/order/")) {
