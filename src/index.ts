@@ -344,9 +344,46 @@ ${urls.map((entry) => `  <url><loc>${escapeHtml(entry.loc)}</loc><priority>${ent
   return assetResponse;
 }
 
+/**
+ * En développement, la page est affichée dans l'iframe d'aperçu de l'IDE (origine
+ * différente de celle du Worker) : on autorise donc l'encadrement uniquement dans
+ * ce cas. En production, `X-Frame-Options: DENY` et `frame-ancestors 'none'`
+ * restent appliqués (anti-clickjacking).
+ */
+function forPreview(response: Response, env: Env): Response {
+  if (env.ENVIRONMENT !== "development") return response;
+  const headers = new Headers(response.headers);
+  // L'aperçu de l'IDE encadre la page et passe par un proxy TLS : on retire les
+  // en-têtes qui pourraient le bloquer (encadrement, isolation d'origine, HSTS).
+  headers.delete("X-Frame-Options");
+  headers.delete("Cross-Origin-Opener-Policy");
+  headers.delete("Cross-Origin-Resource-Policy");
+  headers.delete("Strict-Transport-Security");
+  const csp = headers.get("Content-Security-Policy");
+  if (csp) {
+    headers.set(
+      "Content-Security-Policy",
+      csp.replace("frame-ancestors 'none'", "frame-ancestors 'self' https:"),
+    );
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 /* ------------------------------------------------------------------ */
 /* Entrée du Worker                                                    */
 /* ------------------------------------------------------------------ */
+
+async function route(request: Request, env: Env, url: URL): Promise<Response> {
+  const path = url.pathname;
+  if (path.startsWith("/api/")) return await handleApi(request, env, url);
+  if (path === "/admin" || path.startsWith("/admin/")) return await handleAdmin(request, env);
+  if (path.startsWith("/media/")) return await serveMedia(request, env.MEDIA);
+  return await handleStorefront(request, env, url);
+}
 
 export default {
   async fetch(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
@@ -354,10 +391,7 @@ export default {
     const path = url.pathname;
 
     try {
-      if (path.startsWith("/api/")) return await handleApi(request, env, url);
-      if (path === "/admin" || path.startsWith("/admin/")) return await handleAdmin(request, env);
-      if (path.startsWith("/media/")) return await serveMedia(request, env.MEDIA);
-      return await handleStorefront(request, env, url);
+      return forPreview(await route(request, env, url), env);
     } catch (error) {
       console.error("unhandled_error", error);
       if (path.startsWith("/api/")) {
