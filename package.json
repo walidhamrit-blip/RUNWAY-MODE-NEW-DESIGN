@@ -14,7 +14,8 @@
     "db:migrate:remote": "wrangler d1 migrations apply runway-db --remote",
     "db:seed": "wrangler d1 execute runway-db --local --file=./migrations/0002_seed.sql",
     "db:studio": "wrangler d1 execute runway-db --local --command=\"SELECT handle, title, price_cents FROM products\"",
-    "check": "npm run typecheck && npm run test"
+    "check": "npm run typecheck && npm run test",
+    "assets:cutouts": "node tools/cutout-subjects.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261217.1",

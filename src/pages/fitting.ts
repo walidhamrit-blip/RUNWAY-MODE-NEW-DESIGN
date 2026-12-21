@@ -155,6 +155,7 @@ export function renderFittingPage({ catalog, settings, origin, audience, fit }: 
       <aside class="fitting__preview">
         <div class="board board--empty" data-board>
           <img class="board__media" data-board-media alt="" hidden>
+          <span class="board__ground" data-board-ground hidden></span>
           <span class="board__badge" data-board-badge hidden></span>
           <div class="board__tiles" data-board-tiles></div>
           <p class="board__empty" data-board-empty>Votre tenue s'affiche ici.</p>

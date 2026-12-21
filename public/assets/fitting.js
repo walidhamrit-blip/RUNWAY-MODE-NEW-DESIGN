@@ -26,6 +26,7 @@
   var badge = root.querySelector("[data-board-badge]");
   var tiles = root.querySelector("[data-board-tiles]");
   var empty = root.querySelector("[data-board-empty]");
+  var ground = root.querySelector("[data-board-ground]");
   var caption = root.querySelector("[data-board-caption]");
   var lines = root.querySelector("[data-board-lines]");
   var summary = root.querySelector("[data-board-summary]");
@@ -145,6 +146,8 @@
         media.removeAttribute("src");
       }
     }
+
+    if (ground) ground.hidden = !(exact || near);
 
     if (badge) {
       if (exact) {

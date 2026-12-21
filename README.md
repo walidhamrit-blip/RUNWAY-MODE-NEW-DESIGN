@@ -170,6 +170,24 @@ INSERT INTO products (handle, title, …, category, fit) VALUES ('jean-droit', '
 Puis Admin → Produits → Visuel pour l'image (R2), et Admin → Produits pour la
 famille et la coupe.
 
+## 8 bis. Détourage des silhouettes
+
+Les photos de défilé sont livrées **détourées** (`public/assets/lookbook/cut/look-N.webp`,
+fond transparent) : la façade et le board du simulateur placent la personne sur leur
+propre fond, avec une ombre portée CSS. Le canvas 1080 × 1920 est conservé, donc les
+repères de pièces (`pin_x` / `pin_y`) et l'ombre restent alignés.
+
+Régénération (après un nouveau shooting) :
+
+```bash
+npm run assets:cutouts
+```
+
+Le script `tools/cutout-subjects.mjs` modélise le fond du studio ligne par ligne,
+remplit depuis les bords en s'arrêtant sur les contours (Sobel), retire les ombres
+portées et adoucit le liseré. Les visuels produits ne sont pas détourés (fond studio
+conservé dans les vignettes).
+
 ## 9. Ressources 100 % first-party (sécurité)
 
 La page ne charge **aucune ressource externe** : pas de proxy d'images, pas de police
