@@ -156,7 +156,6 @@ Pour remplacer les visuels de démonstration :
 - **Looks du défilé** : déposez les images dans `public/assets/lookbook/` (WebP 1080×1920,
   même cadrage pour tous) puis mettez à jour `looks.image_url` en D1.
 - **Produits** : **Admin → Produits → Visuel** (upload R2, servi sous `/media/…`).
-- `node scripts/generate-placeholders.mjs` régénère les visuels de secours SVG.
 
 ## 9. Limites connues / prochaines étapes
 

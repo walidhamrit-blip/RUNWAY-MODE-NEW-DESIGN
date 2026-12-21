@@ -36,7 +36,7 @@ Bords côtes élasthanne',
    'Mesh technique et renforts soudés
 Amorti réactif, semelle crantée
 Langue rembourrée, laçage rapide',
-   14900, '/assets/products/tatum-5-orbit.svg', 'Tatum 5 Orbit',
+   14900, '/assets/products/tatum-5-orbit.webp', 'Tatum 5 Orbit',
    800, 800, 'Taille (EU)', 'active', 1, 4, 'Tatum 5 Orbit — RUNWAY', 'Basket basse en mesh technique, amorti réactif.'),
 
   (5, 'hoodie-black', 'Hoodie Black', 'Maille · Lookbook 02', 'Nike',
@@ -44,7 +44,7 @@ Langue rembourrée, laçage rapide',
    'Molleton coton 420 g/m²
 Capuche doublée, cordon plat
 Poche kangourou, coupe droite',
-   19900, '/assets/products/hoodie-black.svg', 'Hoodie Black',
+   19900, '/assets/products/hoodie-black.webp', 'Hoodie Black',
    800, 1000, 'Taille', 'active', 0, 5, 'Hoodie Black — RUNWAY', 'Hoodie noir en molleton 420 g/m², coupe droite.'),
 
   (6, 'sweatshirt-plus', 'Sweatshirt Plus', 'Maille · Lookbook 03', 'Nike',
@@ -60,7 +60,7 @@ Ourlet large, col rond renforcé',
    'Molleton coton mélangé 380 g/m²
 Capuche simple, cordon assorti
 Poignets et taille côtelés',
-   19900, '/assets/products/hoodie.svg', 'Hoodie',
+   19900, '/assets/products/hoodie.webp', 'Hoodie',
    800, 1000, 'Taille', 'active', 0, 7, 'Hoodie gris chiné — RUNWAY', 'Hoodie gris chiné en molleton 380 g/m².'),
 
   (8, 'air-jordan-12-retro-copy', 'Luka 5', 'Basket · Lookbook 06', 'Nike',
@@ -68,7 +68,7 @@ Poignets et taille côtelés',
    'Cuir et textile superposés
 Semelle extérieure en caoutchouc
 Maintien latéral renforcé',
-   14900, '/assets/products/air-jordan-12-retro-copy.svg', 'Luka 5',
+   14900, '/assets/products/air-jordan-12-retro-copy.webp', 'Luka 5',
    800, 800, 'Taille (EU)', 'active', 0, 8, 'Luka 5 — RUNWAY', 'Basket basse en cuir et textile, semelle en caoutchouc.');
 
 -- Variantes (la valeur de l'option est la taille ; l'id sert d'identifiant panier « v<id> »)
