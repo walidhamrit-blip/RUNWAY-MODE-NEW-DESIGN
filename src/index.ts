@@ -20,7 +20,7 @@ import {
   readForm,
 } from "./lib/http";
 import { DEFAULT_SETTINGS, loadSettings, publicSettings, type StoreSettings } from "./lib/settings";
-import { catalogForClient, loadCatalog } from "./lib/catalog";
+import { catalogForClient, loadCatalog, parseCategory, parseFit } from "./lib/catalog";
 import { computeQuote } from "./lib/pricing";
 import { parseCartPayload } from "./lib/cart";
 import { createOrder, getOrderByNumber, OrderError, validateCustomer } from "./lib/orders";
@@ -28,6 +28,7 @@ import { serveMedia } from "./lib/media";
 import { handleAdmin } from "./admin";
 import { renderHome } from "./pages/home";
 import { renderCollectionPage } from "./pages/collection";
+import { renderFittingPage } from "./pages/fitting";
 import { renderCartPage } from "./pages/cart";
 import { renderCheckoutPage, renderOrderPage } from "./pages/checkout";
 import { renderProductNotFound, renderProductPage } from "./pages/product";
@@ -249,6 +250,7 @@ async function handleStorefront(request: Request, env: Env, url: URL): Promise<R
     const urls = [
       { loc: `${origin}/`, priority: "1.0" },
       { loc: `${origin}/collections/all`, priority: "0.9" },
+      { loc: `${origin}/essayage`, priority: "0.7" },
       ...catalog.products.map((product) => ({
         loc: `${origin}/products/${product.handle}`,
         priority: "0.8",
@@ -274,7 +276,29 @@ ${urls.map((entry) => `  <url><loc>${escapeHtml(entry.loc)}</loc><priority>${ent
 
   if (path === "/collections/all") {
     const [settings, catalog] = await Promise.all([loadSettings(env.DB), loadCatalog(env.DB)]);
-    return html(renderCollectionPage({ catalog, settings, origin }));
+    return html(
+      renderCollectionPage({
+        catalog,
+        settings,
+        origin,
+        fit: parseFit(url.searchParams.get("coupe")),
+        category: parseCategory(url.searchParams.get("categorie")),
+      }),
+    );
+  }
+
+  if (path === "/essayage") {
+    const [settings, catalog] = await Promise.all([loadSettings(env.DB), loadCatalog(env.DB)]);
+    const audience = url.searchParams.get("mannequin");
+    return html(
+      renderFittingPage({
+        catalog,
+        settings,
+        origin,
+        audience: audience === "femme" ? "femme" : audience === "homme" ? "homme" : undefined,
+        fit: parseFit(url.searchParams.get("coupe")) ?? undefined,
+      }),
+    );
   }
 
   if (path.startsWith("/products/")) {

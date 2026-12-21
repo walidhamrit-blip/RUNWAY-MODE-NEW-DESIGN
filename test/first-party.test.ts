@@ -61,7 +61,10 @@ describe("boutique 100 % first-party", () => {
   });
 
   it("les visuels du catalogue et des looks pointent vers /assets", () => {
-    const seed = readFileSync("migrations/0002_seed.sql", "utf8");
+    const seed = readdirSync("migrations")
+      .filter((file) => file.endsWith(".sql"))
+      .map((file) => readFileSync(`migrations/${file}`, "utf8"))
+      .join("\n");
     expect(seed).not.toMatch(/https?:\/\//);
     const images = Array.from(seed.matchAll(/'(\/assets\/[^']+)'/g)).map((m) => m[1] as string);
     expect(images.length).toBeGreaterThan(10);

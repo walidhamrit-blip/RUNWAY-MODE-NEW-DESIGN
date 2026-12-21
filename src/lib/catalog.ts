@@ -1,6 +1,36 @@
 /** Catalogue : produits, variantes et looks lus depuis D1. */
 
 export type ProductStatus = "active" | "draft" | "archived";
+/** Famille de la pièce : sert au simulateur d'essayage. */
+export type ProductCategory = "haut" | "bas" | "chaussure";
+/** Coupe : pilote le sélecteur slim / regular / ample. */
+export type ProductFit = "slim" | "regular" | "ample";
+/** Public du mannequin porté sur la photo du look. */
+export type LookAudience = "homme" | "femme" | "mixte";
+
+export const PRODUCT_CATEGORIES: ProductCategory[] = ["haut", "bas", "chaussure"];
+export const PRODUCT_FITS: ProductFit[] = ["slim", "regular", "ample"];
+
+export const CATEGORY_LABELS: Record<ProductCategory, string> = {
+  haut: "Hauts",
+  bas: "Bas",
+  chaussure: "Chaussures",
+};
+
+export const FIT_LABELS: Record<ProductFit, string> = {
+  slim: "Ajusté",
+  regular: "Regular",
+  ample: "Ample",
+};
+
+/** Normalise une valeur inconnue (query string, formulaire admin…). */
+export function parseCategory(value: string | null | undefined): ProductCategory | null {
+  return PRODUCT_CATEGORIES.includes(value as ProductCategory) ? (value as ProductCategory) : null;
+}
+
+export function parseFit(value: string | null | undefined): ProductFit | null {
+  return PRODUCT_FITS.includes(value as ProductFit) ? (value as ProductFit) : null;
+}
 
 export interface ProductVariant {
   id: number;
@@ -28,6 +58,8 @@ export interface Product {
   imageWidth: number;
   imageHeight: number;
   optionName: string;
+  category: ProductCategory;
+  fit: ProductFit;
   status: ProductStatus;
   featured: boolean;
   position: number;
@@ -36,13 +68,22 @@ export interface Product {
   variants: ProductVariant[];
 }
 
+/** Un article d'un look, avec la position de son pin sur la photo (en %). */
+export interface LookItem {
+  handle: string;
+  pinX: number;
+  pinY: number;
+}
+
 export interface Look {
   id: number;
   name: string;
   description: string;
   imageUrl: string;
+  audience: LookAudience;
   position: number;
   productHandles: string[];
+  items: LookItem[];
 }
 
 export interface Catalog {
@@ -69,6 +110,8 @@ interface ProductRow {
   image_width: number;
   image_height: number;
   option_name: string;
+  category: ProductCategory;
+  fit: ProductFit;
   status: ProductStatus;
   featured: number;
   position: number;
@@ -92,6 +135,7 @@ interface LookRow {
   name: string;
   description: string;
   image_url: string;
+  audience: LookAudience;
   position: number;
 }
 
@@ -100,6 +144,8 @@ interface LookItemRow {
   product_id: number;
   handle: string;
   position: number;
+  pin_x: number | null;
+  pin_y: number | null;
 }
 
 export function variantKey(id: number | string): string {
@@ -117,7 +163,7 @@ export async function loadCatalog(
       .prepare(
         `SELECT id, handle, title, subtitle, vendor, description, details, price_cents, compare_at_cents,
                 image_url, image_alt, image_width, image_height, option_name, status, featured, position,
-                seo_title, seo_description
+                seo_title, seo_description, category, fit
          FROM products ${productWhere}
          ORDER BY position ASC, id ASC`,
       )
@@ -129,10 +175,14 @@ export async function loadCatalog(
          ORDER BY v.position ASC, v.id ASC`,
       )
       .all<VariantRow>(),
-    db.prepare("SELECT id, name, description, image_url, position FROM looks ORDER BY position ASC, id ASC").all<LookRow>(),
     db
       .prepare(
-        `SELECT li.look_id, li.product_id, p.handle, li.position
+        "SELECT id, name, description, image_url, audience, position FROM looks ORDER BY position ASC, id ASC",
+      )
+      .all<LookRow>(),
+    db
+      .prepare(
+        `SELECT li.look_id, li.product_id, p.handle, li.position, li.pin_x, li.pin_y
          FROM look_items li JOIN products p ON p.id = li.product_id
          ORDER BY li.look_id ASC, li.position ASC`,
       )
@@ -157,6 +207,8 @@ export async function loadCatalog(
     imageWidth: row.image_width || 400,
     imageHeight: row.image_height || 400,
     optionName: row.option_name || "Taille",
+    category: row.category ?? "haut",
+    fit: row.fit ?? "regular",
     status: row.status,
     featured: row.featured === 1,
     position: row.position,
@@ -195,8 +247,10 @@ export async function loadCatalog(
     name: row.name,
     description: row.description,
     imageUrl: row.image_url,
+    audience: row.audience ?? "mixte",
     position: row.position,
     productHandles: [],
+    items: [],
   }));
   const looksById = new Map<number, Look>();
   for (const look of looks) looksById.set(look.id, look);
@@ -206,6 +260,11 @@ export async function loadCatalog(
     if (!look) continue;
     if (!productsById.has(row.product_id)) continue;
     look.productHandles.push(row.handle);
+    look.items.push({
+      handle: row.handle,
+      pinX: row.pin_x ?? 46,
+      pinY: row.pin_y ?? (look.items.length === 0 ? 29 : look.items.length === 1 ? 61 : 90),
+    });
   }
 
   return { products, looks, productsById, byHandle, variants };
@@ -226,10 +285,24 @@ export function sheetHeight(dimensions: { imageWidth: number; imageHeight: numbe
 export function catalogForClient(catalog: Catalog) {
   return {
     looks: catalog.looks.map((look) => ({
+      id: look.id,
       name: look.name,
       description: look.description,
       image: look.imageUrl,
+      audience: look.audience,
       products: look.productHandles,
+      items: look.items.map((item) => {
+        const product = catalog.byHandle.get(item.handle);
+        return {
+          handle: item.handle,
+          name: product?.title ?? item.handle,
+          priceCents: product?.priceCents ?? 0,
+          category: product?.category ?? "haut",
+          fit: product?.fit ?? "regular",
+          pinX: item.pinX,
+          pinY: item.pinY,
+        };
+      }),
     })),
     items: catalog.products.map((product) => ({
       id: product.handle,
@@ -237,6 +310,8 @@ export function catalogForClient(catalog: Catalog) {
       type: product.subtitle,
       vendor: product.vendor,
       optionLegend: product.optionName,
+      category: product.category,
+      fit: product.fit,
       price: product.priceCents / 100,
       priceCents: product.priceCents,
       image: product.imageUrl,

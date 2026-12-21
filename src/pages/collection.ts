@@ -2,8 +2,14 @@
 
 import { escapeHtml } from "../lib/http";
 import { formatMoney } from "../lib/money";
-import type { Catalog, Product } from "../lib/catalog";
-import { isPurchasable } from "../lib/catalog";
+import type { Catalog, Product, ProductCategory, ProductFit } from "../lib/catalog";
+import {
+  CATEGORY_LABELS,
+  FIT_LABELS,
+  PRODUCT_CATEGORIES,
+  PRODUCT_FITS,
+  isPurchasable,
+} from "../lib/catalog";
 import type { StoreSettings } from "../lib/settings";
 import { breadcrumb, renderLayout } from "./layout";
 
@@ -11,6 +17,18 @@ export interface CollectionPageInput {
   catalog: Catalog;
   settings: StoreSettings;
   origin: string;
+  /** Filtres facultatifs depuis l'URL : ?coupe=slim&categorie=bas */
+  fit?: ProductFit | null;
+  category?: ProductCategory | null;
+}
+
+/** Construit une URL de filtre en conservant l'autre critère. */
+function filterHref(next: { fit?: ProductFit | null; category?: ProductCategory | null }): string {
+  const params = new URLSearchParams();
+  if (next.fit) params.set("coupe", next.fit);
+  if (next.category) params.set("categorie", next.category);
+  const query = params.toString();
+  return query ? `/collections/all?${query}` : "/collections/all";
 }
 
 function productCard(product: Product, settings: StoreSettings): string {
@@ -40,8 +58,35 @@ function productCard(product: Product, settings: StoreSettings): string {
   </article>`;
 }
 
-export function renderCollectionPage({ catalog, settings, origin }: CollectionPageInput): string {
-  const products = catalog.products.filter((product) => product.variants.length > 0);
+export function renderCollectionPage({
+  catalog,
+  settings,
+  origin,
+  fit = null,
+  category = null,
+}: CollectionPageInput): string {
+  const all = catalog.products.filter((product) => product.variants.length > 0);
+  const products = all.filter(
+    (product) => (!fit || product.fit === fit) && (!category || product.category === category),
+  );
+  const chip = (href: string, label: string, active: boolean): string =>
+    `<a class="chip${active ? " is-active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}><span>${label}</span></a>`;
+  const filters = `<div class="filters">
+      <div class="filters__row">
+        <span class="filters__label">Coupe</span>
+        ${chip(filterHref({ category }), "Toutes", !fit)}
+        ${PRODUCT_FITS.map((value) =>
+          chip(filterHref({ fit: value, category }), FIT_LABELS[value], fit === value),
+        ).join("")}
+      </div>
+      <div class="filters__row">
+        <span class="filters__label">Famille</span>
+        ${chip(filterHref({ fit }), "Toutes", !category)}
+        ${PRODUCT_CATEGORIES.map((value) =>
+          chip(filterHref({ fit, category: value }), CATEGORY_LABELS[value], category === value),
+        ).join("")}
+      </div>
+    </div>`;
   const content = `<div class="wrap page">
     ${breadcrumb([{ href: "/", label: "Accueil" }, { label: "Boutique" }])}
     <div class="collection-head">
@@ -52,10 +97,11 @@ export function renderCollectionPage({ catalog, settings, origin }: CollectionPa
       </div>
       <p class="eyebrow">${products.length} pièce${products.length > 1 ? "s" : ""}</p>
     </div>
+    ${filters}
     ${
       products.length
         ? `<div class="product-grid">${products.map((product) => productCard(product, settings)).join("")}</div>`
-        : `<div class="empty-state"><p>Aucune pièce disponible pour le moment.</p><a class="btn" href="/">Retour au défilé</a></div>`
+        : `<div class="empty-state"><p>Aucune pièce ne correspond à ce filtre.</p><a class="btn" href="/collections/all">Voir toutes les pièces</a></div>`
     }
     <p class="summary__note" style="margin-top:28px">
       Livraison offerte dès ${escapeHtml(formatMoney(settings.freeShippingThresholdCents, settings.currency, settings.locale))} ·

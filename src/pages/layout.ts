@@ -4,7 +4,7 @@ import { escapeHtml } from "../lib/http";
 import type { StoreSettings } from "../lib/settings";
 import { formatMoney } from "../lib/money";
 
-export type NavKey = "home" | "shop" | "cart" | "checkout" | "looks";
+export type NavKey = "home" | "shop" | "fitting" | "cart" | "checkout" | "looks";
 
 export interface LayoutInput {
   settings: StoreSettings;
@@ -71,6 +71,7 @@ export function renderLayout(input: LayoutInput): string {
       <nav class="site-nav" aria-label="Navigation principale" data-site-nav>
         ${navItem("home", "/", "Défilé")}
         ${navItem("shop", "/collections/all", "Boutique")}
+        ${navItem("fitting", "/essayage", "Essayage")}
         ${navItem("looks", "/#looks", "Les looks")}
         ${navItem("cart", "/cart", "Panier")}
       </nav>
@@ -103,6 +104,7 @@ export function renderLayout(input: LayoutInput): string {
           <p class="foot-title">Boutique</p>
           <div class="foot-links">
             <a href="/collections/all">Toutes les pièces</a>
+            <a href="/essayage">Essayage — composer sa tenue</a>
             <a href="/#looks">Les looks du défilé</a>
             <a href="/cart">Mon panier</a>
             <a href="/pages/livraison">Livraison</a>

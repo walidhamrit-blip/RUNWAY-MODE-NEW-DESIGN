@@ -1,7 +1,17 @@
 /** Administration : produits, variantes et visuels. */
 
 import { escapeHtml, html, readForm, type Env } from "../lib/http";
-import { loadCatalog, sheetHeight, type Product } from "../lib/catalog";
+import {
+  CATEGORY_LABELS,
+  FIT_LABELS,
+  loadCatalog,
+  parseCategory,
+  parseFit,
+  sheetHeight,
+  type Product,
+  type ProductCategory,
+  type ProductFit,
+} from "../lib/catalog";
 import { formatMoney, parseMoneyToCents } from "../lib/money";
 import type { StoreSettings } from "../lib/settings";
 import type { AdminIdentity } from "../lib/access";
@@ -24,6 +34,8 @@ interface ProductRow {
   image_width: number;
   image_height: number;
   option_name: string;
+  category: string;
+  fit: string;
   status: string;
   featured: number;
   position: number;
@@ -46,6 +58,8 @@ const EMPTY_PRODUCT: ProductRow = {
   image_width: 400,
   image_height: 400,
   option_name: "Taille",
+  category: "haut",
+  fit: "regular",
   status: "draft",
   featured: 0,
   position: 0,
@@ -178,6 +192,26 @@ export function productForm(
         </div>
         <div class="field-row">
           <div class="field"><label for="optionName">Nom de l'option</label><input id="optionName" name="optionName" value="${value(product.option_name)}" maxlength="40"></div>
+          <div class="field"><label for="category">Famille (simulateur)</label>
+            <select id="category" name="category">
+              ${(Object.keys(CATEGORY_LABELS) as ProductCategory[])
+                .map(
+                  (value) =>
+                    `<option value="${value}"${product.category === value ? " selected" : ""}>${CATEGORY_LABELS[value]}</option>`,
+                )
+                .join("")}
+            </select>
+          </div>
+          <div class="field"><label for="fit">Coupe</label>
+            <select id="fit" name="fit">
+              ${(Object.keys(FIT_LABELS) as ProductFit[])
+                .map(
+                  (value) =>
+                    `<option value="${value}"${product.fit === value ? " selected" : ""}>${FIT_LABELS[value]}</option>`,
+                )
+                .join("")}
+            </select>
+          </div>
           <div class="field"><label for="position">Position (tri)</label><input id="position" name="position" type="number" value="${product.position}"></div>
         </div>
         <div class="field">
@@ -329,6 +363,8 @@ function readProductForm(form: FormData): { row: Omit<ProductRow, "id">; errors:
       image_width: formInt(form, "imageWidth", 400, 1, 6000),
       image_height: formInt(form, "imageHeight", 400, 1, 6000),
       option_name: formStr(form, "optionName", "Taille", 40),
+      category: parseCategory(formStr(form, "category", "haut", 20)) ?? "haut",
+      fit: parseFit(formStr(form, "fit", "regular", 20)) ?? "regular",
       status: ["active", "draft", "archived"].includes(formStr(form, "status", "draft"))
         ? formStr(form, "status", "draft")
         : "draft",
@@ -353,9 +389,9 @@ export async function productCreate(
   try {
     await env.DB.prepare(
       `INSERT INTO products (handle, title, subtitle, vendor, description, details, price_cents, compare_at_cents,
-                             image_url, image_alt, image_width, image_height, option_name, status, featured, position,
-                             seo_title, seo_description)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                             image_url, image_alt, image_width, image_height, option_name, category, fit,
+                             status, featured, position, seo_title, seo_description)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
       .bind(
         row.handle,
@@ -371,6 +407,8 @@ export async function productCreate(
         row.image_width,
         row.image_height,
         row.option_name,
+        row.category,
+        row.fit,
         row.status,
         row.featured,
         row.position,
@@ -430,7 +468,8 @@ export async function productUpdate(
     await env.DB.prepare(
       `UPDATE products SET handle = ?, title = ?, subtitle = ?, vendor = ?, description = ?, details = ?,
         price_cents = ?, compare_at_cents = ?, image_url = ?, image_alt = ?, image_width = ?, image_height = ?,
-        option_name = ?, status = ?, featured = ?, position = ?, seo_title = ?, seo_description = ?,
+        option_name = ?, category = ?, fit = ?, status = ?, featured = ?, position = ?,
+        seo_title = ?, seo_description = ?,
         updated_at = datetime('now')
        WHERE id = ?`,
     )
@@ -448,6 +487,8 @@ export async function productUpdate(
         row.image_width,
         row.image_height,
         row.option_name,
+        row.category,
+        row.fit,
         row.status,
         row.featured,
         row.position,

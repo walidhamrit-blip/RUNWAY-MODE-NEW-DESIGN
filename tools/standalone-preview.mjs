@@ -1,9 +1,13 @@
 /**
- * Génère un aperçu autonome de la façade : un seul fichier HTML où le CSS, le JS
- * et tous les visuels sont embarqués (data URI). Aucune requête réseau, donc
- * aucun domaine à autoriser dans un antivirus ou un filtre web.
+ * Génère un aperçu autonome d'une page de la boutique : un seul fichier HTML où
+ * le CSS, le JS et tous les visuels sont embarqués (data URI). Aucune requête
+ * réseau, donc aucun domaine à autoriser dans un antivirus ou un filtre web.
  *
- *   node tools/standalone-preview.mjs [--out apercu-boutique.html] [--api http://127.0.0.1:8787]
+ *   node tools/standalone-preview.mjs                                   # façade → apercu-boutique.html
+ *   node tools/standalone-preview.mjs --url /essayage --out apercu-essayage.html
+ *
+ * Le serveur de dev doit tourner (npm run dev) : la page est récupérée sur
+ * http://127.0.0.1:8787 puis figée dans un fichier.
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
@@ -13,6 +17,7 @@ const arg = (name, fallback) => {
   const index = args.indexOf(name);
   return index >= 0 && args[index + 1] ? args[index + 1] : fallback;
 };
+const pageUrl = arg("--url", "/");
 const outFile = arg("--out", "apercu-boutique.html");
 const apiBase = arg("--api", "http://127.0.0.1:8787");
 
@@ -33,55 +38,39 @@ function walk(dir) {
   });
 }
 
-const files = walk("public/assets");
 const dataUris = new Map(
-  files.map((file) => {
+  walk("public/assets").map((file) => {
     const url = `/${file.replace(/^public\//, "")}`;
     const mime = MIME[extname(file)] ?? "application/octet-stream";
     return [url, `data:${mime};base64,${readFileSync(file).toString("base64")}`];
   }),
 );
-// Le favicon est aussi référencé depuis /public.
-dataUris.set("/favicon.ico", dataUris.get("/assets/favicon.svg") ?? "");
 
-let html = readFileSync("public/index.html", "utf8");
+const response = await fetch(`${apiBase}${pageUrl}`);
+if (!response.ok) {
+  console.error(`Page ${pageUrl} indisponible (${response.status}) — le serveur de dev tourne-t-il ?`);
+  process.exit(1);
+}
+let html = await response.text();
 
-// CSS et JS externes → embarqués.
-html = html.replace(
-  /<link rel="stylesheet" href="(\/assets\/[^"]+)">/g,
-  (_match, url) => `<style>\n${readFileSync(`public${url}`, "utf8")}\n</style>`,
+// Feuilles de style et scripts externes → embarqués.
+html = html.replace(/<link[^>]*rel="stylesheet"[^>]*href="(\/assets\/[^"]+)"[^>]*>/g, (_match, url) =>
+  `<style>\n${readFileSync(`public${url}`, "utf8")}\n</style>`,
 );
-html = html.replace(
-  /<script src="(\/assets\/[^"]+)"><\/script>/g,
-  (_match, url) => `<script>\n${readFileSync(`public${url}`, "utf8")}\n</script>`,
+html = html.replace(/<script([^>]*?)src="(\/assets\/[^"]+)"([^>]*)><\/script>/g, (_match, _a, url) =>
+  `<script>\n${readFileSync(`public${url}`, "utf8")}\n</script>`,
 );
 
-// Catalogue réel injecté (sinon la façade utilise son catalogue de secours).
-try {
-  const response = await fetch(`${apiBase}/api/store`);
-  if (response.ok) {
-    const payload = (await response.json()).catalog;
-    const json = JSON.stringify(payload)
-      .replace(/<\/script/gi, "<\\/script")
-      .replace(/<\/style/gi, "<\\/style")
-      .replace(/\u2028/g, "\\u2028")
-      .replace(/\u2029/g, "\\u2029");
-    html = html.replace(
-      "<!-- RUNWAY_BOOTSTRAP -->",
-      `<script>window.__RUNWAY_BOOTSTRAP__={catalog:${json}};</script>`,
-    );
-  }
-} catch {
-  console.warn("catalogue indisponible, la façade utilisera son catalogue de secours");
+// Visuels et polices → data URI (chemins les plus longs d'abord).
+for (const url of [...dataUris.keys()].sort((a, b) => b.length - a.length)) {
+  html = html.split(url).join(dataUris.get(url));
 }
 
-// Tous les visuels/polices → data URI (chemins les plus longs d'abord).
-const urls = [...dataUris.keys()].sort((a, b) => b.length - a.length);
-for (const url of urls) {
-  const uri = dataUris.get(url);
-  if (!uri) continue;
-  html = html.split(url).join(uri);
-}
+// Les URL absolues générées par le serveur de dev ne servent à rien hors ligne.
+html = html.split(apiBase).join("");
+
+// Les liens internes deviennent des ancres neutres (pas de serveur en local).
+html = html.replace(/href="\/(?!#)[^"]*"/g, 'href="#"');
 
 writeFileSync(outFile, html);
 console.log(`${outFile} — ${(Buffer.byteLength(html) / 1024 / 1024).toFixed(2)} Mo, 0 requête réseau`);

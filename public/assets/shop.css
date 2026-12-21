@@ -1005,3 +1005,300 @@ table.data a:hover { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }
+
+/* ------------------------------------------------------------------ */
+/* Filtres de collection (coupe / famille)                             */
+/* ------------------------------------------------------------------ */
+
+.filters {
+  display: grid;
+  gap: 10px;
+  margin: 26px 0 30px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.filters__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.filters__label {
+  min-width: 74px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.chip:hover { border-color: var(--ink); }
+
+.chip.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chip:has(input:checked) {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.chip:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Essayage — simulateur de tenue                                      */
+/* ------------------------------------------------------------------ */
+
+.fitting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 42px;
+  align-items: start;
+  margin-bottom: 40px;
+}
+
+@media (max-width: 980px) {
+  .fitting { grid-template-columns: 1fr; gap: 28px; }
+}
+
+.fitting__controls { display: grid; gap: 26px; }
+
+.fitting__group {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.fitting__group legend {
+  padding: 0;
+  margin-bottom: 12px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.fitting__group--inline .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.fitting__group[data-empty="true"] { opacity: 0.45; }
+
+.pick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 14px;
+}
+
+.pick {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pick:hover { border-color: var(--ink); }
+
+.pick img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: var(--bg-soft);
+}
+
+.pick__name { font-size: 13px; font-weight: 600; }
+.pick__meta { font-size: 11px; color: var(--muted); }
+
+.pick input {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+}
+
+.pick:has(input:checked) {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.pick:has(input:checked) input {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.pick:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.pick.is-disabled { opacity: 0.4; cursor: not-allowed; }
+
+.fitting__preview {
+  position: sticky;
+  top: 88px;
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+@media (max-width: 980px) {
+  .fitting__preview { position: static; }
+}
+
+.board {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 4;
+  background: linear-gradient(180deg, #f6f5f3 0%, #eeedea 100%);
+  overflow: hidden;
+}
+
+.board__look {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.board__figure {
+  width: 62%;
+  height: auto;
+  fill: #d8d5cf;
+}
+
+.board__slots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.board__slot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  left: 50%;
+  translate: -50% 0;
+  width: 46%;
+}
+
+.board__slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 18px rgba(21, 20, 19, 0.12));
+}
+
+.board__slot[data-slot="haut"] { top: 16%; height: 30%; }
+.board__slot[data-slot="bas"] { top: 47%; height: 30%; }
+.board__slot[data-slot="chaussure"] { top: 78%; height: 14%; }
+
+.board__slots--pins { pointer-events: none; }
+
+.board__pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.board__pin-dot {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid var(--ink);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.board__pin-label {
+  padding: 3px 7px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--line);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.board__caption {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+  min-height: 34px;
+}
+
+.board__lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.board__line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.board__line-name { flex: 1; }
+
+.board__line-size {
+  appearance: none;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.board__line-price { font-variant-numeric: tabular-nums; }
+
+.summary__rows { display: grid; gap: 2px; margin: 0; }
+
+.summary__rows dt,
+.summary__rows dd { margin: 0; }

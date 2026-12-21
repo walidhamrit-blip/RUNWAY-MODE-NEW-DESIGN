@@ -5,4 +5,4 @@ dist/
 coverage/
 *.log
 .DS_Store
-apercu-boutique.html
+apercu-*.html

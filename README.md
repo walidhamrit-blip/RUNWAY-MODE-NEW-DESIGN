@@ -29,7 +29,8 @@ npm run dev                      # http://localhost:8787
 | URL | Description |
 | --- | --- |
 | `/` | façade « Try the Look » avec le catalogue D1 injecté |
-| `/collections/all` | grille boutique |
+| `/collections/all` | grille boutique (filtres `?coupe=slim|regular|ample` et `?categorie=haut|bas|chaussure`) |
+| `/essayage` | simulateur : mannequin, coupe, haut + bas + chaussures → aperçu et total |
 | `/products/<handle>` | fiche produit (variantes, stock, ajout au panier) |
 | `/cart` | panier + récapitulatif serveur (remise look, livraison) |
 | `/checkout` | formulaire de commande |
@@ -52,7 +53,8 @@ Commandes utiles :
 
 ```bash
 npm run typecheck   # TypeScript strict
-npm test            # 61 tests (prix, remises, stock, panier, JWT Access, façade jsdom, ressources first-party)
+npm test            # 73 tests (prix, remises, stock, panier, JWT Access, façade jsdom,
+                    #           cohérence défilé ↔ articles, simulateur, ressources first-party)
 npm run db:studio   # inspecte les produits locaux
 ```
 
@@ -138,7 +140,33 @@ test/                    tests unitaires (vitest)
 docs/DEPLOY.md           mise en production pas à pas
 ```
 
-## 8. Ressources 100 % first-party (sécurité)
+## 8. Défilé, articles et simulateur d'essayage
+
+Trois idées distinctes, désormais reliées par les mêmes données D1 :
+
+- **Le défilé** (`/`) est la vitrine du vendeur : six photos fixes, mais chaque photo
+  correspond exactement aux articles du panneau affiché à côté. La table
+  `look_items` porte les positions des pins (`pin_x`, `pin_y` en % de l'image), le
+  test `test/looks.test.ts` échoue si un pin ne correspond plus à l'article vendu.
+- **Les filtres boutique** (`/collections/all?coupe=slim`) s'appuient sur
+  `products.fit` (`slim` / `regular` / `ample`) et `products.category`
+  (`haut` / `bas` / `chaussure`). Ces deux colonnes se règlent dans l'admin.
+- **Le simulateur** (`/essayage`) laisse choisir un mannequin (`homme` / `femme`,
+  champ `looks.audience`), une coupe, puis un haut, un bas et une paire. Si la
+  combinaison est un look du défilé, la photo du défilé s'affiche avec ses pins ;
+  sinon un board composé (silhouette + les trois pièces photographiées) prend le
+  relais, avec total, remise look complet et ajout au panier.
+
+Ajouter un bas au catalogue :
+
+```sql
+INSERT INTO products (handle, title, …, category, fit) VALUES ('jean-droit', 'Jean Droit', …, 'bas', 'regular');
+```
+
+Puis Admin → Produits → Visuel pour l'image (R2), et Admin → Produits pour la
+famille et la coupe.
+
+## 9. Ressources 100 % first-party (sécurité)
 
 La page ne charge **aucune ressource externe** : pas de proxy d'images, pas de police
 distante, pas de CDN, et aucune lecture de pixels d'image (ni `crossOrigin` + `canvas`,
@@ -165,11 +193,14 @@ Pour remplacer les visuels de démonstration :
   même cadrage pour tous) puis mettez à jour `looks.image_url` en D1.
 - **Produits** : **Admin → Produits → Visuel** (upload R2, servi sous `/media/…`).
 
-## 9. Limites connues / prochaines étapes
+## 10. Limites connues / prochaines étapes
 
 - Pas d'e-mail transactionnel intégré : utilisez `ORDER_WEBHOOK_URL` vers Resend/Make.
 - Pas de paiement carte natif (voir §4).
-- Les looks du défilé se gèrent en D1 (`looks`, `look_items`) ; l'admin couvre les produits.
+- Les looks du défilé se gèrent en D1 (`looks`, `look_items`) ; l'admin couvre les produits,
+  leur famille et leur coupe, mais pas encore l'édition des pins.
+- Le sélecteur garçon / fille n'est pas exposé : le catalogue n'a pas encore de
+  gammes enfants (tailles et visuels dédiés).
 - Pas de comptes clients : commande en invité + lien de suivi tokenisé.
 - Pensez à compléter les mentions légales / CGV (`/admin/settings` + `src/pages/static.ts`)
   et à remplacer les visuels de démonstration.

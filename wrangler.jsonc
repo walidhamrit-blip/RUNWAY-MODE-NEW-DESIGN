@@ -21,6 +21,7 @@
       "/media/*",
       "/products/*",
       "/collections",
+      "/essayage",
       "/collections/*",
       "/cart",
       "/checkout",

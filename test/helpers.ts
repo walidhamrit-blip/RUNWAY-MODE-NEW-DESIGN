@@ -1,4 +1,4 @@
-import type { Catalog, Product, ProductVariant } from "../src/lib/catalog";
+import type { Catalog, Product, ProductVariant, ProductCategory, ProductFit } from "../src/lib/catalog";
 import { DEFAULT_SETTINGS, type StoreSettings } from "../src/lib/settings";
 
 export function variant(
@@ -18,6 +18,7 @@ export function product(
   title: string,
   priceCents: number,
   variants: ProductVariant[],
+  extra: { category?: ProductCategory; fit?: ProductFit } = {},
 ): Product {
   return {
     id,
@@ -34,6 +35,8 @@ export function product(
     imageWidth: 400,
     imageHeight: 400,
     optionName: "Taille",
+    category: extra.category ?? "haut",
+    fit: extra.fit ?? "regular",
     status: "active",
     featured: false,
     position: 0,
@@ -49,7 +52,9 @@ export function catalog(): Catalog {
     variant(2, 1, "M", 19900, 0),
   ]);
   const hoodie = product(2, "hoodie", "Hoodie", 19900, [variant(3, 2, "L", 19900, 3)]);
-  const cap = product(3, "cap", "Cap", 5900, [variant(4, 3, "Unique", 5900, 10)]);
+  const cap = product(3, "cap", "Cap", 5900, [variant(4, 3, "Unique", 5900, 10)], {
+    category: "chaussure",
+  });
 
   const products = [tee, hoodie, cap];
   const byHandle = new Map(products.map((item) => [item.handle, item]));
@@ -69,8 +74,14 @@ export function catalog(): Catalog {
         name: "The Look",
         description: "Le look complet",
         imageUrl: "/media/look.webp",
+        audience: "femme",
         position: 0,
         productHandles: ["tee", "hoodie", "cap"],
+        items: [
+          { handle: "tee", pinX: 46, pinY: 29 },
+          { handle: "hoodie", pinX: 48, pinY: 61 },
+          { handle: "cap", pinX: 46, pinY: 90 },
+        ],
       },
     ],
     productsById,
