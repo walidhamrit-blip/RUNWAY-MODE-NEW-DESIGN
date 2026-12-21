@@ -44,6 +44,11 @@ http
       out["content-length"] = String(payload.length);
       response.writeHead(upstream.status, out);
       response.end(payload);
+      console.log(
+        `${request.method} ${request.url} → ${upstream.status} (${payload.length} o)`,
+        `host=${request.headers.host ?? "-"}`,
+        `ua=${(request.headers["user-agent"] ?? "-").slice(0, 40)}`,
+      );
     } catch (error) {
       response.writeHead(502, { "content-type": "text/plain; charset=utf-8" });
       response.end(`relais indisponible: ${error instanceof Error ? error.message : error}`);
