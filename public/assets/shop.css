@@ -1183,88 +1183,105 @@ table.data a:hover { text-decoration: underline; }
 
 .board {
   position: relative;
+  aspect-ratio: 3 / 4;
+  background: #f3f1ec;
+  overflow: hidden;
   display: grid;
   place-items: center;
-  aspect-ratio: 3 / 4;
-  background: linear-gradient(180deg, #f6f5f3 0%, #eeedea 100%);
-  overflow: hidden;
 }
 
-.board__look {
+.board__media {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* Les visuels de look sont en 9:16 : on garde la tête et le buste visibles. */
+  object-position: center top;
 }
 
-.board__figure {
-  width: 62%;
-  height: auto;
-  fill: #d8d5cf;
-}
-
-.board__slots {
+.board__badge {
   position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  padding: 5px 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.board__empty {
+  margin: 0;
+  padding: 0 24px;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.board[hidden] .board__empty,
+.board--empty .board__empty { display: block; }
+
+.board__tiles {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.9) 55%);
+}
+
+.board__tiles[hidden] { display: none; }
+
+/* Sans photo de mannequin : les trois pièces occupent tout le cadre. */
+.board--tiles .board__tiles {
   inset: 0;
-  pointer-events: none;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: none;
 }
 
-.board__slot {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  left: 50%;
-  translate: -50% 0;
-  width: 46%;
+.board--tiles .tile { flex: 1; height: auto; }
+
+.tile {
+  position: relative;
+  flex: 1;
+  height: 76px;
+  margin: 0;
+  background: #fff;
+  border: 1px solid var(--line);
+  overflow: hidden;
 }
 
-.board__slot img {
+.tile img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 8px 18px rgba(21, 20, 19, 0.12));
+  object-fit: cover;
+  display: block;
 }
 
-.board__slot[data-slot="haut"] { top: 16%; height: 30%; }
-.board__slot[data-slot="bas"] { top: 47%; height: 30%; }
-.board__slot[data-slot="chaussure"] { top: 78%; height: 14%; }
-
-.board__slots--pins { pointer-events: none; }
-
-.board__pin {
+.tile__index {
   position: absolute;
-  transform: translate(-50%, -50%);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.board__pin-dot {
+  top: 5px;
+  left: 5px;
   display: grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
   border-radius: 50%;
   background: #fff;
   border: 1px solid var(--ink);
   font-size: 9px;
   font-weight: 700;
-}
-
-.board__pin-label {
-  padding: 3px 7px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid var(--line);
-  font-size: 10px;
-  white-space: nowrap;
-}
-
-.board__caption {
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.5;
-  min-height: 34px;
+  color: var(--ink);
 }
 
 .board__lines {

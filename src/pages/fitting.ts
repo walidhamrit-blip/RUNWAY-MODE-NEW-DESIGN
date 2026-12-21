@@ -153,17 +153,11 @@ export function renderFittingPage({ catalog, settings, origin, audience, fit }: 
       </div>
 
       <aside class="fitting__preview">
-        <div class="board" data-board>
-          <img class="board__look" data-board-look alt="" hidden>
-          <svg class="board__figure" data-board-figure viewBox="0 0 200 356" aria-hidden="true">
-            <circle cx="100" cy="52" r="25"></circle>
-            <path d="M100 78c-26 0-40 18-42 42l-3 74c-1 15 15 18 19 4l7-30 3 92 52 0 3-92 7 30c4 14 20 11 19-4l-3-74c-2-24-16-42-42-42z"></path>
-          </svg>
-          <div class="board__slots" data-board-slots>
-            <span class="board__slot" data-slot="haut"></span>
-            <span class="board__slot" data-slot="bas"></span>
-            <span class="board__slot" data-slot="chaussure"></span>
-          </div>
+        <div class="board board--empty" data-board>
+          <img class="board__media" data-board-media alt="" hidden>
+          <span class="board__badge" data-board-badge hidden></span>
+          <div class="board__tiles" data-board-tiles></div>
+          <p class="board__empty" data-board-empty>Votre tenue s'affiche ici.</p>
         </div>
         <p class="board__caption" data-board-caption>Choisissez un haut, un bas et une paire.</p>
 

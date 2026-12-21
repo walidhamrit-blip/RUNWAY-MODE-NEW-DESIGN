@@ -21,9 +21,11 @@
     sizes: {}
   };
 
-  var lookImg = root.querySelector("[data-board-look]");
-  var figure = root.querySelector("[data-board-figure]");
-  var slots = root.querySelector("[data-board-slots]");
+  var board = root.querySelector("[data-board]");
+  var media = root.querySelector("[data-board-media]");
+  var badge = root.querySelector("[data-board-badge]");
+  var tiles = root.querySelector("[data-board-tiles]");
+  var empty = root.querySelector("[data-board-empty]");
   var caption = root.querySelector("[data-board-caption]");
   var lines = root.querySelector("[data-board-lines]");
   var summary = root.querySelector("[data-board-summary]");
@@ -80,88 +82,126 @@
 
   /* ---------- Aperçu ---------- */
 
-  function matchingLook() {
-    var handles = selectedHandles();
-    if (handles.length !== 3) return null;
-    var sorted = handles.slice().sort().join("|");
-    for (var i = 0; i < (data.looks || []).length; i += 1) {
-      var look = data.looks[i];
-      if (look.audience !== state.audience) continue;
-      if ((look.products || []).slice().sort().join("|") === sorted) return look;
-    }
-    return null;
+  /** Nombre d'articles communs entre la sélection et un look. */
+  function sharedCount(look, handles) {
+    return (look.products || []).filter(function (handle) {
+      return handles.indexOf(handle) !== -1;
+    }).length;
   }
 
-  function renderLook(look) {
-    if (lookImg) {
-      lookImg.src = look.image;
-      lookImg.alt = look.name + " — " + look.description;
-      lookImg.hidden = false;
-    }
-    if (figure) figure.hidden = true;
-    if (slots) {
-      slots.hidden = false;
-      slots.className = "board__slots board__slots--pins";
-      slots.innerHTML = "";
-      (look.items || []).forEach(function (item, index) {
-        var product = items[item.handle];
-        var pin = document.createElement("span");
-        pin.className = "board__pin";
-        pin.style.left = (item.pinX || 46) + "%";
-        pin.style.top = (item.pinY || 30) + "%";
-        var dot = document.createElement("span");
-        dot.className = "board__pin-dot";
-        dot.textContent = String(index + 1);
-        var label = document.createElement("span");
-        label.className = "board__pin-label";
-        label.textContent = (product && product.name) || item.name || item.handle;
-        pin.appendChild(dot);
-        pin.appendChild(label);
-        slots.appendChild(pin);
-      });
-    }
-    if (caption) caption.textContent = "Look du défilé : « " + look.name + " » — " + look.description;
+  /** Look identique à la sélection, ou le plus proche (2 pièces sur 3). */
+  function bestLook() {
+    var handles = selectedHandles();
+    if (handles.length === 0) return null;
+    var best = null;
+    (data.looks || []).forEach(function (look) {
+      if (look.audience !== state.audience) return;
+      var shared = sharedCount(look, handles);
+      if (shared < 2) return;
+      if (!best || shared > best.shared) best = { look: look, shared: shared };
+    });
+    return best;
+  }
+
+  function tileFor(handle, index) {
+    var item = items[handle];
+    var tile = document.createElement("figure");
+    tile.className = "tile tile--" + (item ? item.category : "haut");
+    if (!item) return tile;
+    var img = document.createElement("img");
+    img.src = item.image;
+    img.alt = item.name;
+    img.loading = "lazy";
+    img.decoding = "async";
+    tile.appendChild(img);
+    var number = document.createElement("span");
+    number.className = "tile__index";
+    number.textContent = String(index + 1);
+    tile.appendChild(number);
+    return tile;
   }
 
   function renderBoard() {
     var handles = selectedHandles();
-    if (lookImg) lookImg.hidden = true;
-    if (figure) figure.hidden = false;
-    if (slots) {
-      slots.hidden = false;
-      slots.className = "board__slots";
-      slots.innerHTML = "";
-      CATEGORIES.forEach(function (category) {
-        var handle = state.picks[category];
-        var slot = document.createElement("span");
-        slot.className = "board__slot";
-        slot.setAttribute("data-slot", category);
-        if (handle && items[handle]) {
-          var img = document.createElement("img");
-          img.src = items[handle].image;
-          img.alt = items[handle].name;
-          img.loading = "lazy";
-          slot.appendChild(img);
-        }
-        slots.appendChild(slot);
-      });
+    var match = bestLook();
+    var exact = match && match.shared === 3 ? match.look : null;
+    var near = match && !exact ? match.look : null;
+
+    if (board) {
+      board.className =
+        "board" +
+        (handles.length ? "" : " board--empty") +
+        (exact || near ? " board--look" : " board--tiles");
     }
-    if (caption) {
-      var missing = CATEGORIES.filter(function (category) {
-        return !state.picks[category];
+    if (empty) empty.hidden = handles.length > 0;
+
+    if (media) {
+      if (exact || near) {
+        media.src = (exact || near).image;
+        media.alt = (exact || near).name;
+        media.hidden = false;
+      } else {
+        media.hidden = true;
+        media.removeAttribute("src");
+      }
+    }
+
+    if (badge) {
+      if (exact) {
+        badge.textContent = "Look du défilé";
+        badge.hidden = false;
+      } else if (near) {
+        badge.textContent = "Inspiré de « " + near.name + " »";
+        badge.hidden = false;
+      } else {
+        badge.hidden = true;
+      }
+    }
+
+    if (tiles) {
+      tiles.innerHTML = "";
+      CATEGORIES.forEach(function (category, index) {
+        if (state.picks[category]) tiles.appendChild(tileFor(state.picks[category], index));
       });
-      caption.textContent = missing.length
-        ? "Encore " +
-          missing
-            .map(function (category) {
-              return category === "haut" ? "un haut" : category === "bas" ? "un bas" : "une paire";
-            })
-            .join(", ") +
-          " pour compléter la tenue."
-        : "Votre tenue : " +
-          CATEGORIES.map(function (category) {
-            return items[state.picks[category]].name;
-          }).join(" · ");
+      tiles.hidden = handles.length === 0;
+    }
+
+    if (caption) {
+      if (exact) {
+        caption.textContent = "« " + exact.name + " » — " + exact.description;
+      } else if (near) {
+        var swapped = (near.products || []).filter(function (handle) {
+          return handles.indexOf(handle) === -1;
+        })[0];
+        var picked = handles.filter(function (handle) {
+          return (near.products || []).indexOf(handle) === -1;
+        })[0];
+        caption.textContent =
+          "Photo du look « " +
+          near.name +
+          " », portée avec " +
+          ((items[swapped] || {}).name || "une autre pièce") +
+          " : votre sélection la remplace par " +
+          ((items[picked] || {}).name || "une autre pièce") +
+          ".";
+      } else {
+        var missing = CATEGORIES.filter(function (category) {
+          return !state.picks[category];
+        });
+        caption.textContent = missing.length
+          ? "Encore " +
+            missing
+              .map(function (category) {
+                return category === "haut" ? "un haut" : category === "bas" ? "un bas" : "une paire";
+              })
+              .join(", ") +
+            " pour compléter la tenue."
+          : "Votre sélection : " +
+            CATEGORIES.map(function (category) {
+              return items[state.picks[category]].name;
+            }).join(" · ") +
+            ". Cette combinaison n'a pas été photographiée au défilé.";
+      }
     }
   }
 
@@ -237,9 +277,7 @@
 
   function render() {
     applyFit();
-    var look = matchingLook();
-    if (look) renderLook(look);
-    else renderBoard();
+    renderBoard();
     renderLines();
   }
 
