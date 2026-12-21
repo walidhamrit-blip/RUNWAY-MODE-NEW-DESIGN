@@ -31,6 +31,10 @@ npm run dev                      # http://localhost:8787
 | `/` | façade « Try the Look » avec le catalogue D1 injecté |
 | `/collections/all` | grille boutique (filtres `?coupe=slim|regular|ample` et `?categorie=haut|bas|chaussure`) |
 | `/essayage` | simulateur : mannequin, coupe, haut + bas + chaussures → aperçu et total |
+
+> Toute route est traitée par le Worker (`"run_worker_first": true` dans
+> `wrangler.jsonc`) : une page ajoutée plus tard fonctionne sans toucher à la config.
+> Après une modification de `wrangler.jsonc`, **redémarrez** `npm run dev`.
 | `/products/<handle>` | fiche produit (variantes, stock, ajout au panier) |
 | `/cart` | panier + récapitulatif serveur (remise look, livraison) |
 | `/checkout` | formulaire de commande |

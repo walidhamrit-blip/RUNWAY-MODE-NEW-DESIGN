@@ -18,6 +18,7 @@ import {
   type Env,
   readJson,
   readForm,
+  SECURITY_HEADERS,
 } from "./lib/http";
 import { DEFAULT_SETTINGS, loadSettings, publicSettings, type StoreSettings } from "./lib/settings";
 import { catalogForClient, loadCatalog, parseCategory, parseFit } from "./lib/catalog";
@@ -363,7 +364,7 @@ ${urls.map((entry) => `  <url><loc>${escapeHtml(entry.loc)}</loc><priority>${ent
       const settings = await settingsOrFallback(env);
       return htmlWithStatus(renderErrorPage(404, { settings, origin }), 404);
     }
-    return new Response("Not found", { status: 404 });
+    return withHeaders(new Response("Not found", { status: 404 }), SECURITY_HEADERS);
   }
   return assetResponse;
 }

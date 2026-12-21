@@ -72,6 +72,18 @@ describe("boutique 100 % first-party", () => {
     expect(missing).toEqual([]);
   });
 
+  it("le Worker traite toutes les routes (aucune page ne peut tomber en 404 « asset »)", () => {
+    const config = readFileSync("wrangler.jsonc", "utf8");
+    const runWorkerFirst = config.match(/"run_worker_first":\s*(true|\[[^\]]*\])/);
+    expect(runWorkerFirst).toBeTruthy();
+    if (runWorkerFirst?.[1] !== "true") {
+      // Si la liste redevient explicite, chaque page doit y figurer.
+      for (const route of ["/essayage", "/collections/*", "/products/*", "/cart", "/checkout"]) {
+        expect(runWorkerFirst?.[1]).toContain(route);
+      }
+    }
+  });
+
   it("la CSP interdit les ressources externes et l'évaluation de script", () => {
     const csp = HTML_SECURITY_HEADERS["Content-Security-Policy"] ?? "";
     expect(csp).toContain("default-src 'self'");

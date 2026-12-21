@@ -12,24 +12,10 @@
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "none",
-    "run_worker_first": [
-      "/",
-      "/index.html",
-      "/api/*",
-      "/admin",
-      "/admin/*",
-      "/media/*",
-      "/products/*",
-      "/collections",
-      "/essayage",
-      "/collections/*",
-      "/cart",
-      "/checkout",
-      "/order/*",
-      "/sitemap.xml",
-      "/robots.txt",
-      "/healthz"
-    ]
+    // Le Worker traite toutes les requêtes : plus besoin de lister chaque route
+    // (une page ajoutée plus tard ne peut donc pas tomber en 404 « asset absent »).
+    // Les fichiers statiques sont servis via env.ASSETS (voir handleStorefront).
+    "run_worker_first": true
   },
 
   // Base de données D1 (produits, variantes, commandes, réglages)
