@@ -40,6 +40,14 @@ npm run dev                      # http://localhost:8787
 | `/api/store`, `/api/quote`, `/api/checkout`, `/api/newsletter` | API JSON |
 | `/sitemap.xml`, `/robots.txt`, `/healthz` | SEO & supervision |
 
+> **Aperçu qui refuse de s'afficher ?** `wrangler dev` renvoie le HTML en
+> `Transfer-Encoding: chunked` + gzip, ce que certains proxys d'aperçu (ou antivirus
+> d'entreprise) rejettent. Lancez le miroir à longueur fixe et ouvrez le port 8080 :
+>
+> ```bash
+> node tools/dev-preview.mjs        # http://localhost:8080 → 127.0.0.1:8787
+> ```
+
 Commandes utiles :
 
 ```bash
