@@ -1,0 +1,113 @@
+/* RUNWAY — habillage de la façade : bandeau boutique + pied de page.
+   Volontairement isolé des styles du défilé pour ne pas en modifier le rendu. */
+
+.rw-footer {
+  border-top: 1px solid #e3e1dd;
+  margin-top: 64px;
+  padding: 44px 20px 26px;
+  background: #fff;
+  color: #151413;
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.rw-footer__inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.6fr repeat(3, minmax(0, 0.7fr));
+  gap: 30px;
+}
+
+.rw-footer__brandcol { max-width: 380px; }
+
+.rw-footer__brand {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.rw-footer__tagline { margin: 0; color: #66625c; font-size: 13px; }
+
+.rw-footer__title {
+  margin: 0 0 12px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #66625c;
+}
+
+.rw-footer__col { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+
+.rw-footer__col a {
+  color: #2b2a28;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.rw-footer__col a:hover { text-decoration: underline; }
+
+.rw-footer__news {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  max-width: 320px;
+}
+
+.rw-footer__news input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  border: 1px solid #c8c8c8;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 13px;
+  background: #fff;
+  color: #151413;
+}
+
+.rw-footer__news button {
+  height: 42px;
+  padding: 0 16px;
+  border: 1px solid #151413;
+  background: #151413;
+  color: #fff;
+  font-family: inherit;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.rw-footer__news button:hover { background: #fff; color: #151413; }
+
+.rw-footer__msg { min-height: 18px; margin: 8px 0 0; font-size: 12px; color: #66625c; }
+.rw-footer__msg[data-state="ok"] { color: #1c6b3f; }
+.rw-footer__msg[data-state="error"] { color: #a2241b; }
+
+.rw-footer__bottom {
+  max-width: 1320px;
+  margin: 34px auto 0;
+  padding-top: 18px;
+  border-top: 1px solid #e3e1dd;
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: #66625c;
+  letter-spacing: 0.03em;
+}
+
+@media (max-width: 860px) {
+  .rw-footer__inner { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 560px) {
+  .rw-footer__inner { grid-template-columns: 1fr; gap: 24px; }
+  .rw-footer { padding: 34px 20px 22px; margin-top: 44px; }
+}

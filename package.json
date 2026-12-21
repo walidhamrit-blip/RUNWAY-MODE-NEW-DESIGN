@@ -1,0 +1,27 @@
+{
+  "name": "runway-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RUNWAY — boutique e-commerce servie par un Cloudflare Worker (D1 + R2 + Access)",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate": "wrangler d1 migrations apply runway-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply runway-db --remote",
+    "db:seed": "wrangler d1 execute runway-db --local --file=./migrations/0002_seed.sql",
+    "db:studio": "wrangler d1 execute runway-db --local --command=\"SELECT handle, title, price_cents FROM products\"",
+    "check": "npm run typecheck && npm run test"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@types/jsdom": "^30.0.0",
+    "jsdom": "^31.3.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4",
+    "wrangler": "^4.176.1"
+  }
+}

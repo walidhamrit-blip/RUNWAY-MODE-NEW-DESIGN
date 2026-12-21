@@ -1,0 +1,7 @@
+# Variables locales pour `wrangler dev` — copier vers .dev.vars (ignoré par git).
+# En développement, l'admin est accessible sans Cloudflare Access.
+ENVIRONMENT=development
+ACCESS_TEAM_DOMAIN=
+ACCESS_AUD=
+ACCESS_ALLOW_EMAILS=
+ORDER_WEBHOOK_URL=

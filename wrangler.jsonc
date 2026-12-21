@@ -1,0 +1,69 @@
+{
+  // Configuration Cloudflare Workers — boutique RUNWAY
+  // Docs : docs/DEPLOY.md
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "runway-store",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Fichiers statiques (façade historique + assets boutique)
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    "run_worker_first": [
+      "/",
+      "/index.html",
+      "/api/*",
+      "/admin",
+      "/admin/*",
+      "/media/*",
+      "/products/*",
+      "/collections",
+      "/collections/*",
+      "/cart",
+      "/checkout",
+      "/order/*",
+      "/sitemap.xml",
+      "/robots.txt",
+      "/healthz"
+    ]
+  },
+
+  // Base de données D1 (produits, variantes, commandes, réglages)
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "runway-db",
+      // Remplacer par l'ID retourné par : wrangler d1 create runway-db
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Bucket R2 pour les visuels produits (uploadés depuis /admin)
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "runway-media"
+    }
+  ],
+
+  "vars": {
+    "ENVIRONMENT": "production",
+    // Cloudflare Access (Zero Trust) — à renseigner avant le déploiement.
+    // Exemple : "runway.cloudflareaccess.com" (sans https://)
+    "ACCESS_TEAM_DOMAIN": "",
+    // Application Audience (AUD) tag de l'application Access protégeant /admin
+    "ACCESS_AUD": "",
+    // Optionnel : limite l'accès admin à ces e-mails (séparés par des virgules)
+    "ACCESS_ALLOW_EMAILS": "",
+    // Optionnel : webhook POST appelé à chaque nouvelle commande (Zapier, Make, Resend…)
+    "ORDER_WEBHOOK_URL": ""
+  },
+
+  "observability": {
+    "enabled": true
+  }
+}

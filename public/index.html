@@ -4,9 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <title>Try the Look — Runway</title>
-  <meta name="description" content="Six looks, styled head to toe. Explore the runway, isolate a look, and tap a pin to see the piece.">
+  <title>RUNWAY — Try the Look · Boutique</title>
+  <meta name="description" content="Six looks, styled head to toe. Explore the runway, shop each piece solo or complete the look and save 10%.">
   <link rel="preload" as="image" href="https://reel-ref-try-the-look.vercel.app/assets/model-1-640.webp" fetchpriority="high">
+  <!-- RUNWAY_BOOTSTRAP -->
+  <link rel="stylesheet" href="/assets/runway-shell.css">
   <script>
     /* Secours si l'antivirus / le pare-feu bloque le domaine des images :
        1) nouvel essai via un proxy d'images, 2) aperçu hors-ligne intégré. */
@@ -382,413 +384,6 @@
     .btn-secondary:disabled {
       opacity: .4;
       cursor: not-allowed;
-    }
-
-    /* =====================================================================
-       Product Detail Modal (Fiche Produit Réelle)
-       ===================================================================== */
-    #product-modal {
-      border: 1px solid #d9d9d9;
-      background: #fff;
-      color: #151413;
-      padding: 0;
-      width: min(840px, calc(100vw - 32px));
-      max-height: 90dvh;
-      overflow: hidden;
-      border-radius: 0;
-    }
-
-    #product-modal::backdrop,
-    #checkout-dialog::backdrop,
-    #collection-modal::backdrop {
-      background: #0005;
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-    }
-
-    .pm-wrap {
-      display: grid;
-      grid-template-columns: minmax(280px, 380px) 1fr;
-      max-height: 90dvh;
-      overflow-y: auto;
-      position: relative;
-    }
-
-    @media (max-width: 749px) {
-      .pm-wrap {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .pm-close-btn,
-    .co-close-btn {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      width: 40px;
-      height: 40px;
-      border: 0;
-      background: rgb(255 255 255 / .85);
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-size: 24px;
-      cursor: pointer;
-      z-index: 10;
-    }
-
-    .pm-media {
-      background: #f8f8f7;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 32px;
-      position: relative;
-      min-height: 320px;
-    }
-
-    .pm-media img {
-      display: block;
-      width: 100%;
-      max-height: 420px;
-      object-fit: contain;
-    }
-
-    .pm-badge {
-      position: absolute;
-      top: 20px;
-      left: 20px;
-      background: #151413;
-      color: #fff;
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      padding: 4px 8px;
-    }
-
-    .pm-details {
-      padding: 36px 32px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .pm-vendor {
-      font-size: 11px;
-      letter-spacing: .16em;
-      text-transform: uppercase;
-      color: #66625c;
-      margin: 0;
-    }
-
-    .pm-title {
-      font-size: 24px;
-      font-weight: 400;
-      line-height: 1.15;
-      margin: 0;
-    }
-
-    .pm-price-row {
-      display: flex;
-      align-items: baseline;
-      gap: 14px;
-    }
-
-    .pm-price {
-      font-size: 18px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .pm-sku {
-      font-size: 11px;
-      color: #888;
-      letter-spacing: .06em;
-    }
-
-    .pm-desc {
-      font-size: 13px;
-      line-height: 1.6;
-      color: #333;
-      margin: 0;
-    }
-
-    .pm-specs {
-      border-top: 1px solid #eee;
-      border-bottom: 1px solid #eee;
-      padding: 12px 0;
-    }
-
-    .pm-specs h4 {
-      font-size: 11px;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      color: #66625c;
-      margin: 0 0 8px;
-    }
-
-    .pm-specs ul {
-      margin: 0;
-      padding-left: 18px;
-      font-size: 12px;
-      color: #444;
-      line-height: 1.5;
-    }
-
-    .pm-opt-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-
-    .pm-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .pm-pill-btn {
-      min-width: 44px;
-      height: 38px;
-      padding: 0 14px;
-      border: 1px solid #c8c8c8;
-      background: transparent;
-      color: #151413;
-      font-size: 12px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 20px;
-      transition: all .2s;
-    }
-
-    .pm-pill-btn:hover {
-      border-color: #151413;
-    }
-
-    .pm-pill-btn.is-active {
-      background: #151413;
-      color: #fff;
-      border-color: #151413;
-    }
-
-    .pm-shipping-hint {
-      font-size: 11px;
-      color: #2b7a4b;
-      margin: 8px 0 0;
-      font-weight: 500;
-    }
-
-    /* =====================================================================
-       Checkout Dialog (Tunnel de Commande)
-       ===================================================================== */
-    #checkout-dialog {
-      border: 1px solid #d9d9d9;
-      background: #fff;
-      color: #151413;
-      padding: 0;
-      width: min(580px, calc(100vw - 32px));
-      max-height: 90dvh;
-      overflow-y: auto;
-    }
-
-    .co-wrap {
-      padding: 28px;
-      position: relative;
-    }
-
-    .co-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 20px;
-    }
-
-    .co-head h2 {
-      font-size: 22px;
-      font-weight: 400;
-      margin: 0;
-    }
-
-    .co-form {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .co-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    @media (max-width: 520px) {
-      .co-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .co-field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .co-field label {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: .04em;
-      text-transform: uppercase;
-      color: #666;
-    }
-
-    .co-field input,
-    .co-field select {
-      border: 1px solid #ccc;
-      padding: 10px 12px;
-      font-size: 13px;
-      border-radius: 0;
-      background: #fff;
-    }
-
-    .co-field input:focus,
-    .co-field select:focus {
-      outline: 2px solid #151413;
-      outline-offset: 1px;
-    }
-
-    .co-summary {
-      background: #f8f8f7;
-      padding: 14px 16px;
-      border: 1px solid #eee;
-      font-size: 12px;
-      line-height: 1.5;
-    }
-
-    .co-summary-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 4px 0;
-    }
-
-    .co-summary-row.is-total {
-      border-top: 1px solid #ddd;
-      margin-top: 6px;
-      padding-top: 8px;
-      font-weight: 700;
-      font-size: 14px;
-    }
-
-    .co-success {
-      text-align: center;
-      padding: 24px 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .co-success-icon {
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: #151413;
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 26px;
-    }
-
-    .co-success h3 {
-      font-size: 22px;
-      font-weight: 500;
-      margin: 0;
-    }
-
-    .co-success p {
-      font-size: 13px;
-      color: #555;
-      margin: 0;
-      line-height: 1.5;
-    }
-
-    .co-order-ref {
-      font-family: monospace;
-      font-size: 14px;
-      background: #eee;
-      padding: 6px 14px;
-      display: inline-block;
-      letter-spacing: .1em;
-    }
-
-    /* =====================================================================
-       Collection Overview Dialog
-       ===================================================================== */
-    #collection-modal {
-      border: 1px solid #d9d9d9;
-      background: #fff;
-      color: #151413;
-      padding: 24px;
-      width: min(840px, calc(100vw - 32px));
-      max-height: 85dvh;
-      overflow-y: auto;
-    }
-
-    .coll-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 18px;
-      margin-top: 18px;
-    }
-
-    .coll-card {
-      border: 1px solid #eee;
-      background: #fff;
-      display: flex;
-      flex-direction: column;
-      text-align: left;
-      cursor: pointer;
-      padding: 12px;
-      transition: transform .2s, border-color .2s;
-    }
-
-    .coll-card:hover {
-      border-color: #151413;
-      transform: translateY(-2px);
-    }
-
-    .coll-card-img {
-      aspect-ratio: 4 / 5;
-      background: #f8f8f7;
-      overflow: hidden;
-      margin-bottom: 10px;
-    }
-
-    .coll-card-img img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    .coll-card-title {
-      font-size: 12px;
-      font-weight: 600;
-      margin: 0 0 4px;
-    }
-
-    .coll-card-vendor {
-      font-size: 10px;
-      color: #888;
-      text-transform: uppercase;
-      margin: 0 0 4px;
-    }
-
-    .coll-card-price {
-      font-size: 12px;
-      font-weight: 600;
     }
 
     #bag-status {
@@ -2804,8 +2399,8 @@
         padding: 15px 0;
       }
 
-      .site-header nav a:nth-child(2),
-      .site-header nav a:nth-child(3) {
+      .site-header nav a:nth-child(3),
+      .site-header nav a:nth-child(4) {
         display: none;
       }
 
@@ -3147,15 +2742,15 @@
   </style>
 </head>
 <body>
-  <header class="site-header shopify-section-group-header-group">
-    <a href="./" class="brand" aria-label="Runway home">
+  <header class="site-header" data-rw-header>
+    <a href="/" class="brand" aria-label="RUNWAY — accueil">
       <img src="https://reel-ref-try-the-look.vercel.app/assets/nike-logo.svg" width="68" height="24" alt="Nike">
     </a>
     <nav aria-label="Main navigation">
-      <a href="./">Home</a>
-      <a href="#collection" id="nav-collection-btn">Collection</a>
-      <a href="#looks" id="nav-looks-btn">Tous les looks</a>
-      <a href="./" aria-current="page">Runway</a>
+      <a href="/" aria-current="page">Défilé</a>
+      <a href="/collections/all">Boutique</a>
+      <a href="#looks">Les looks</a>
+      <a href="/cart">Panier</a>
     </nav>
     <button id="open-bag" type="button" aria-label="Open styling bag">
       <svg width="22" height="24" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
@@ -3167,7 +2762,8 @@
 
   <main>
     <runway-section
-      id="Runway-template--28035983671601__the_runway_wdM8BG"
+      id="looks"
+      data-runway-section
       class="rw rw--add-icon rw--popup rw--list has-dividers has-border"
       data-feel="balanced"
       data-blur="true"
@@ -3474,127 +3070,71 @@
     </runway-section>
   </main>
 
+  <footer class="rw-footer">
+    <div class="rw-footer__inner">
+      <div class="rw-footer__brandcol">
+        <p class="rw-footer__brand">RUNWAY</p>
+        <p class="rw-footer__tagline">Les six looks du défilé, à porter pièce par pièce ou en look complet. Livraison offerte dès 100&nbsp;€, retours sous 30 jours.</p>
+        <form class="rw-footer__news" data-newsletter novalidate>
+          <input type="email" name="email" placeholder="Votre e-mail" aria-label="Votre e-mail" autocomplete="email" required>
+          <button type="submit">Je m&#39;inscris</button>
+        </form>
+        <p class="rw-footer__msg" data-newsletter-msg role="status" aria-live="polite"></p>
+      </div>
+      <nav class="rw-footer__col" aria-label="Boutique">
+        <p class="rw-footer__title">Boutique</p>
+        <a href="/collections/all">Toutes les pièces</a>
+        <a href="/cart">Mon panier</a>
+        <a href="/pages/livraison">Livraison</a>
+        <a href="/pages/retours">Retours &amp; échanges</a>
+      </nav>
+      <nav class="rw-footer__col" aria-label="Aide">
+        <p class="rw-footer__title">Aide</p>
+        <a href="/pages/guide-des-tailles">Guide des tailles</a>
+        <a href="/pages/suivi">Suivre ma commande</a>
+        <a href="/pages/contact">Contact</a>
+      </nav>
+      <nav class="rw-footer__col" aria-label="Informations">
+        <p class="rw-footer__title">Informations</p>
+        <a href="/pages/mentions-legales">Mentions légales</a>
+        <a href="/pages/cgv">CGV</a>
+        <a href="/pages/confidentialite">Confidentialité</a>
+      </nav>
+    </div>
+    <div class="rw-footer__bottom">
+      <span>© <span data-store-year>2026</span> RUNWAY — Tous droits réservés.</span>
+      <span>Paiement sécurisé · Livraison offerte dès <span data-free-shipping>100 €</span></span>
+    </div>
+  </footer>
+
   <!-- Dialog: Styling Bag / Panier -->
   <dialog id="bag-dialog" aria-labelledby="bag-dialog-title">
     <div class="bag-heading">
       <h2 id="bag-dialog-title">Votre Panier &amp; Sélection</h2>
       <button id="close-bag" type="button" aria-label="Fermer le panier">&times;</button>
     </div>
-    <p class="bag-note">Articles streetwear réels prêts pour l'envoi. Livraison gratuite dès 100€.</p>
+    <p class="bag-note" id="bag-shipping-note">Livraison offerte dès 100 € · retours gratuits sous 30 jours.</p>
     <div id="bag-items"></div>
     <div class="bag-footer">
       <p id="bag-total"></p>
       <div class="bag-actions">
         <button id="checkout-btn" class="btn-primary" type="button" disabled>Passer la commande</button>
-        <button id="export-bag" class="btn-secondary" type="button" disabled>Télécharger la sélection (.txt)</button>
+        <button id="clear-bag" class="btn-secondary" type="button" disabled>Vider le panier</button>
       </div>
     </div>
   </dialog>
 
-  <!-- Dialog: Fiche Produit Détaillée (Articles Réels) -->
-  <dialog id="product-modal" aria-labelledby="pm-title">
-    <div class="pm-wrap">
-      <button id="pm-close" type="button" class="pm-close-btn" aria-label="Fermer la fiche produit">&times;</button>
-      <div class="pm-media">
-        <img id="pm-img" src="" alt="" loading="lazy">
-        <span id="pm-badge" class="pm-badge">En stock</span>
-      </div>
-      <div class="pm-details">
-        <p id="pm-vendor" class="pm-vendor">NIKE SPORTSWEAR</p>
-        <h2 id="pm-title" class="pm-title">Titre du produit</h2>
-        <div class="pm-price-row">
-          <span id="pm-price" class="pm-price">$0.00</span>
-          <span id="pm-sku" class="pm-sku">REF: NK-000</span>
-        </div>
-        <p id="pm-desc" class="pm-desc">Description détaillée...</p>
-        <div class="pm-specs">
-          <h4>Caractéristiques &amp; Matières :</h4>
-          <ul id="pm-specs-list"></ul>
-        </div>
-        <div class="pm-options">
-          <label id="pm-opt-label" class="pm-opt-label">Sélectionner une taille :</label>
-          <div id="pm-pills" class="pm-pills"></div>
-        </div>
-        <div class="pm-actions">
-          <button id="pm-add-btn" class="btn-primary" type="button">Ajouter au panier</button>
-          <p class="pm-shipping-hint">&#10003; Expédition express sous 24h &bull; Retours gratuits 30 jours</p>
-        </div>
-      </div>
-    </div>
-  </dialog>
 
-  <!-- Dialog: Tunnel de Commande (Simulation Réelle) -->
-  <dialog id="checkout-dialog" aria-labelledby="co-title">
-    <div class="co-wrap">
-      <div class="co-head">
-        <h2 id="co-title">Finaliser votre commande</h2>
-        <button id="co-close" type="button" class="co-close-btn" aria-label="Fermer">&times;</button>
-      </div>
-      <div id="co-content">
-        <form id="co-form" class="co-form">
-          <div class="co-grid">
-            <div class="co-field">
-              <label for="co-name">Prénom &amp; Nom</label>
-              <input id="co-name" type="text" required placeholder="Ex: Alex Martin">
-            </div>
-            <div class="co-field">
-              <label for="co-email">Adresse e-mail</label>
-              <input id="co-email" type="email" required placeholder="Ex: alex@example.com">
-            </div>
-          </div>
-          <div class="co-field">
-            <label for="co-address">Adresse de livraison</label>
-            <input id="co-address" type="text" required placeholder="Ex: 12 rue de la Paix">
-          </div>
-          <div class="co-grid">
-            <div class="co-field">
-              <label for="co-postal">Code postal</label>
-              <input id="co-postal" type="text" required placeholder="75001">
-            </div>
-            <div class="co-field">
-              <label for="co-city">Ville</label>
-              <input id="co-city" type="text" required placeholder="Paris">
-            </div>
-          </div>
-          <div class="co-field">
-            <label for="co-payment">Mode de paiement sécurisé</label>
-            <select id="co-payment">
-              <option value="card">Carte bancaire (Visa / Mastercard / Amex)</option>
-              <option value="applepay">Apple Pay / Google Pay</option>
-              <option value="paypal">PayPal Express</option>
-              <option value="klarna">Paiement en 3x sans frais</option>
-            </select>
-          </div>
-          <div class="co-summary" id="co-summary"></div>
-          <button type="submit" class="btn-primary co-submit-btn">Confirmer la commande &bull; <span id="co-total-btn">$0.00</span></button>
-        </form>
-      </div>
-    </div>
-  </dialog>
 
-  <!-- Dialog: Aperçu de la Collection Complète -->
-  <dialog id="collection-modal" aria-labelledby="coll-title">
-    <div class="coll-wrap">
-      <div class="bag-heading">
-        <h2 id="coll-title">Collection Streetwear</h2>
-        <button id="coll-close" type="button" aria-label="Fermer">&times;</button>
-      </div>
-      <p class="bag-note">Toutes les pièces présentées sur le défilé Runway. Cliquez sur un article pour voir sa fiche détaillée.</p>
-      <div id="coll-grid" class="coll-grid"></div>
-    </div>
-  </dialog>
 
   <div id="bag-status" role="status" aria-live="polite"></div>
 
+  <script src="/assets/store.js"></script>
   <script defer>
     (() => {
       const SECTION_ID = "template--28035983671601__the_runway_wdM8BG";
       const ASSET_BASE = "https://reel-ref-try-the-look.vercel.app/assets/";
-      const STORE_HOSTNAME = "nike-makknzjs.myshopify.com";
-      const BAG_KEY = "runway-styling-bag-v3";
-
-      const CATALOG = {
-        source: "https://nike-makknzjs.myshopify.com/pages/runway",
+      const FALLBACK_CATALOG = {
         looks: [
           { name: "The City Edit", description: "A charcoal knit and easy denim.", image: ASSET_BASE + "original-look-1.webp", products: ["tatum-5-orbit-copy", "tshirt", "sweatshirt"] },
           { name: "Gallery Opening", description: "A clean white tee and relaxed denim.", image: ASSET_BASE + "original-look-5.webp", products: ["tatum-5-orbit", "hoodie-black", "tshirt"] },
@@ -3625,7 +3165,7 @@
               { id: 57015167189297, a: true, o: ["45"] },
               { id: 57015167222065, a: true, o: ["46"] }
             ],
-            url: "https://nike-makknzjs.myshopify.com/products/tatum-5-orbit-copy"
+            url: "/products/tatum-5-orbit-copy"
           },
           {
             id: "tshirt",
@@ -3645,7 +3185,7 @@
               { id: 56835911647537, a: true, o: ["M"] },
               { id: 56835911680305, a: true, o: ["XL"] }
             ],
-            url: "https://nike-makknzjs.myshopify.com/products/tshirt"
+            url: "/products/tshirt"
           },
           {
             id: "sweatshirt",
@@ -3665,7 +3205,7 @@
               { id: 56835806462257, a: true, o: ["M"] },
               { id: 56835806495025, a: true, o: ["XL"] }
             ],
-            url: "https://nike-makknzjs.myshopify.com/products/sweatshirt"
+            url: "/products/sweatshirt"
           },
           {
             id: "tatum-5-orbit",
@@ -3688,7 +3228,7 @@
               { id: 57015166894385, a: true, o: ["45"] },
               { id: 57015166927153, a: true, o: ["46"] }
             ],
-            url: "https://nike-makknzjs.myshopify.com/products/tatum-5-orbit"
+            url: "/products/tatum-5-orbit"
           },
           {
             id: "hoodie-black",
@@ -3708,7 +3248,7 @@
               { id: 56836251746609, a: true, o: ["M"] },
               { id: 56836251779377, a: true, o: ["XL"] }
             ],
-            url: "https://nike-makknzjs.myshopify.com/products/hoodie-black"
+            url: "/products/hoodie-black"
           },
           {
             id: "sweatshirt-plus",
@@ -3728,7 +3268,7 @@
               { id: 56836143808817, a: true, o: ["M"] },
               { id: 56836143841585, a: true, o: ["XL"] }
             ],
-            url: "https://nike-makknzjs.myshopify.com/products/sweatshirt-plus"
+            url: "/products/sweatshirt-plus"
           },
           {
             id: "hoodie",
@@ -3748,7 +3288,7 @@
               { id: 56836002251057, a: true, o: ["M"] },
               { id: 56836002283825, a: true, o: ["XL"] }
             ],
-            url: "https://nike-makknzjs.myshopify.com/products/hoodie"
+            url: "/products/hoodie"
           },
           {
             id: "air-jordan-12-retro-copy",
@@ -3771,7 +3311,7 @@
               { id: 57015176528177, a: true, o: ["45"] },
               { id: 57015176560945, a: true, o: ["46"] }
             ],
-            url: "https://nike-makknzjs.myshopify.com/products/air-jordan-12-retro-copy"
+            url: "/products/air-jordan-12-retro-copy"
           }
         ]
       };
@@ -3782,11 +3322,41 @@
         "2:1": "New"  // Look 3, item 2 (Tatum 5 Orbit)
       };
 
-      const usdFormatter = new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD"
-      });
-      const formatMoney = (n) => usdFormatter.format(n);
+      /* Données injectées par le Worker (catalogue D1 + réglages boutique). */
+      const BOOTSTRAP = window.__RUNWAY_BOOTSTRAP__ || null;
+      const CATALOG = BOOTSTRAP && BOOTSTRAP.catalog ? BOOTSTRAP.catalog : FALLBACK_CATALOG;
+      const STORE = Object.assign(
+        {
+          storeName: "RUNWAY",
+          currency: "EUR",
+          locale: "fr-FR",
+          shippingFlatCents: 590,
+          freeShippingThresholdCents: 10000,
+          bundleDiscountPercent: 10
+        },
+        (BOOTSTRAP && BOOTSTRAP.settings) || {}
+      );
+
+      const moneyFormatter = (() => {
+        try {
+          return new Intl.NumberFormat(STORE.locale || "fr-FR", {
+            style: "currency",
+            currency: STORE.currency || "EUR",
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          });
+        } catch (e) {
+          return null;
+        }
+      })();
+      const formatMoney = (cents) => {
+        const amount = (Number.isFinite(cents) ? cents : 0) / 100;
+        return moneyFormatter
+          ? moneyFormatter.format(amount)
+          : amount.toFixed(2) + " " + (STORE.currency || "EUR");
+      };
+      const itemPriceCents = (item) =>
+        Number.isFinite(item.priceCents) ? item.priceCents : Math.round((item.price || 0) * 100);
       const escapeHtml = (str) =>
         String(str)
           .replace(/&/g, "&amp;")
@@ -3806,6 +3376,11 @@
 
         const html = CATALOG.looks
           .map((look, lookIdx) => {
+            const bundleItems = look.products.map((id) => itemById.get(id)).filter(Boolean);
+            const bundleFullCents = bundleItems.reduce((sum, item) => sum + itemPriceCents(item), 0);
+            const bundleNetCents = Math.round(
+              (bundleFullCents * (100 - Number(STORE.bundleDiscountPercent || 0))) / 100
+            );
             const lookKey = LOOK_KEYS[lookIdx];
             const isFirst = lookIdx === 0;
             const itemsHtml = look.products
@@ -3830,14 +3405,14 @@
                 return `
                   <li class="rw__item" data-rw-card="${n}" style="--i:${n}" data-title="${escapeHtml(item.name)}">
                     ${tagMarkup}
-                    <a class="rw__media" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+                    <a class="rw__media" href="${escapeHtml(item.url)}" tabindex="-1" aria-hidden="true">
                       <img src="${escapeHtml(item.image)}" width="${item.natW}" height="${item.natH}" loading="lazy" decoding="async" alt="">
                       <span class="rw__num">${n}</span>
                     </a>
                     <div class="rw__info">
                       <span class="rw__type">${escapeHtml(item.vendor)}</span>
-                      <a class="rw__name" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.name)}</a>
-                      <span class="rw__price"><span>${formatMoney(item.price)}</span></span>
+                      <a class="rw__name" href="${escapeHtml(item.url)}">${escapeHtml(item.name)}</a>
+                      <span class="rw__price"><span>${formatMoney(itemPriceCents(item))}</span></span>
                     </div>
                     <button
                       class="rw__add"
@@ -3860,7 +3435,7 @@
                         </div>
                         <div class="rw__picker-meta">
                           <span class="rw__picker-title">${escapeHtml(item.name)}</span>
-                          <span class="rw__picker-price">${formatMoney(item.price)}</span>
+                          <span class="rw__picker-price">${formatMoney(itemPriceCents(item))}</span>
                         </div>
                         <button class="rw__picker-close" type="button" data-rw-pick-close aria-label="Close">
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
@@ -3891,16 +3466,16 @@
                   <div class="rw__bundle-row">
                     <div class="rw__bundle-copy">
                       <span class="rw__bundle-title">Complete the look</span>
-                      <span class="rw__bundle-note">Bundle all 3 and save 10%</span>
+                      <span class="rw__bundle-note">Bundle all 3 and save ${escapeHtml(String(STORE.bundleDiscountPercent || 0))}%</span>
                     </div>
                     <div class="rw__bundle-price">
-                      <s>$547.00</s>
-                      <strong>$492.30</strong>
+                      <s>${formatMoney(bundleFullCents)}</s>
+                      <strong>${formatMoney(bundleNetCents)}</strong>
                     </div>
                   </div>
                   <button class="rw__cta" type="button" data-rw-all>
                     <span class="rw__cta-add">Add full look to bag</span>
-                    <span class="rw__cta-m">Add full look — $492.30</span>
+                    <span class="rw__cta-m">Add full look — ${formatMoney(bundleNetCents)}</span>
                     <span class="rw__cta-done">Full look in your bag</span>
                     <svg class="rw__cta-arrow" width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h24M19 1l6 6-6 6"/></svg>
                     <svg class="rw__cta-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
@@ -3915,19 +3490,22 @@
       }
 
       /* ===================================================================
-         Local Styling Bag (localStorage: runway-styling-bag-v3)
+         Panier — branché sur la boutique (window.RWStore, cf. /assets/store.js)
+         Le stockage local et les compteurs sont partagés avec les pages
+         produit / panier / checkout ; les prix sont validés côté serveur.
          =================================================================== */
       const StylingBag = (() => {
-        let catalogData = null;
         let variantMap = new Map();
-        let entries = [];
         let toastTimer = null;
 
         const dialog = document.getElementById("bag-dialog");
         const itemsEl = document.getElementById("bag-items");
         const totalEl = document.getElementById("bag-total");
-        const exportBtn = document.getElementById("export-bag");
+        const checkoutBtn = document.getElementById("checkout-btn");
+        const clearBtn = document.getElementById("clear-bag");
         const statusEl = document.getElementById("bag-status");
+
+        const cart = () => window.RWStore || null;
 
         function validateCatalog(data) {
           if (!data || !Array.isArray(data.items)) {
@@ -3938,77 +3516,38 @@
             if (
               typeof item.id !== "string" ||
               typeof item.name !== "string" ||
-              typeof item.price !== "number" ||
-              !Number.isFinite(item.price) ||
-              item.price < 0 ||
               !Array.isArray(item.variants)
             ) {
               throw new Error("The product list is unavailable.");
             }
+            if (!Number.isFinite(item.priceCents)) item.priceCents = Math.round((item.price || 0) * 100);
+            if (typeof item.url !== "string" || !item.url.startsWith("/products/")) {
+              item.url = "/products/" + item.id;
+            }
             for (const v of item.variants) {
               if (
-                !Number.isSafeInteger(v.id) ||
+                (typeof v.id !== "string" && !Number.isSafeInteger(v.id)) ||
                 typeof v.a !== "boolean" ||
                 !Array.isArray(v.o) ||
                 !v.o.every((s) => typeof s === "string")
               ) {
                 throw new Error("The product list is unavailable.");
               }
-              map.set(v.id, { item, variant: v });
+              const key = /^\d+$/.test(String(v.id)) ? "v" + String(v.id) : String(v.id);
+              map.set(key, { item, variant: v });
             }
           }
           return map;
         }
 
         function ensureCatalog() {
-          if (catalogData) return;
-          try {
-            variantMap = validateCatalog(CATALOG);
-            catalogData = CATALOG;
-          } catch (err) {
-            if (err && err.message === "The product list is unavailable.") throw err;
-            throw new Error("The product list could not load.");
-          }
+          if (variantMap.size) return;
+          variantMap = validateCatalog(CATALOG);
         }
 
-        function loadEntries() {
-          try {
-            const raw = window.localStorage.getItem(BAG_KEY);
-            if (!raw) return [];
-            const parsed = JSON.parse(raw);
-            if (!Array.isArray(parsed)) return [];
-            const out = [];
-            for (const entry of parsed) {
-              if (
-                entry &&
-                Number.isSafeInteger(entry.id) &&
-                Number.isSafeInteger(entry.quantity) &&
-                entry.quantity >= 1 &&
-                entry.quantity <= 20
-              ) {
-                out.push({ id: entry.id, quantity: entry.quantity });
-                if (out.length >= 50) break;
-              }
-            }
-            return out;
-          } catch {
-            return [];
-          }
-        }
-
-        function saveEntries() {
-          try {
-            window.localStorage.setItem(BAG_KEY, JSON.stringify(entries));
-          } catch {
-            // ignore storage errors
-          }
-        }
-
-        function updateCounters() {
-          const totalQty = entries.reduce((sum, e) => sum + e.quantity, 0);
-          document.querySelectorAll("[data-cart-count]").forEach((el) => {
-            el.textContent = String(totalQty);
-          });
+        function entries() {
+          const store = cart();
+          return store ? store.readEntries() : [];
         }
 
         function toast(message) {
@@ -4021,142 +3560,123 @@
           }, 2500);
         }
 
-        function assertSafeProductUrl(urlStr) {
-          const parsed = new URL(urlStr);
-          if (parsed.hostname !== STORE_HOSTNAME) {
-            throw new Error("The product list is unavailable.");
-          }
-          return parsed.href;
-        }
-
         function render() {
           ensureCatalog();
-          updateCounters();
-          if (!itemsEl || !totalEl || !exportBtn) return;
+          const store = cart();
+          if (store) store.updateCartCount();
+          if (!itemsEl || !totalEl) return;
 
-          if (entries.length === 0) {
-            itemsEl.innerHTML = `<p class="bag-note">Your styling bag is empty. Choose a size beside a piece to save it.</p>`;
+          const list = entries();
+          if (list.length === 0) {
+            itemsEl.innerHTML =
+              '<p class="bag-note">Votre panier est vide. Choisissez une taille à côté d\'une pièce pour l\'ajouter.</p>';
             totalEl.textContent = "";
-            exportBtn.disabled = true;
+            if (checkoutBtn) checkoutBtn.disabled = true;
+            if (clearBtn) clearBtn.disabled = true;
             return;
           }
 
           let subtotal = 0;
           const rows = [];
-          for (let idx = 0; idx < entries.length; idx++) {
-            const entry = entries[idx];
-            const found = variantMap.get(entry.id);
+          for (const entry of list) {
+            const found = variantMap.get(entry.variantId);
             if (!found) continue;
             const { item, variant } = found;
-            const safeUrl = assertSafeProductUrl(item.url);
-            const sizeLabel = variant.o.join(" / ");
-            subtotal += item.price * entry.quantity;
+            const lineTotal = itemPriceCents(item) * entry.quantity;
+            subtotal += lineTotal;
             rows.push(`
               <div class="bag-row">
                 <img src="${escapeHtml(item.image)}" width="60" height="80" alt="${escapeHtml(item.name)}">
                 <div class="bag-row-details">
                   <h3>${escapeHtml(item.name)}</h3>
-                  <p>Size ${escapeHtml(sizeLabel)} · Quantity ${entry.quantity} · ${formatMoney(item.price)}</p>
-                  <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">View original piece &#8599;</a>
+                  <p>Taille ${escapeHtml(variant.o.join(" / "))} · Quantité ${entry.quantity} · ${formatMoney(lineTotal)}</p>
+                  <a href="${escapeHtml(item.url)}">Voir la pièce &#8594;</a>
                 </div>
-                <button class="bag-remove" type="button" data-bag-remove="${entry.id}" aria-label="Remove ${escapeHtml(item.name)}">&times;</button>
+                <button class="bag-remove" type="button" data-bag-remove="${escapeHtml(entry.variantId)}" aria-label="Retirer ${escapeHtml(item.name)}">&times;</button>
               </div>
             `);
           }
 
           if (rows.length === 0) {
-            itemsEl.innerHTML = `<p class="bag-note">Your styling bag is empty. Choose a size beside a piece to save it.</p>`;
+            itemsEl.innerHTML = '<p class="bag-note">Votre panier est vide.</p>';
             totalEl.textContent = "";
-            exportBtn.disabled = true;
+            if (checkoutBtn) checkoutBtn.disabled = true;
+            if (clearBtn) clearBtn.disabled = true;
             return;
           }
 
           itemsEl.innerHTML = rows.join("");
-          totalEl.textContent = `Reference subtotal ${formatMoney(subtotal)}`;
-          exportBtn.disabled = false;
+          totalEl.textContent = "Sous-total " + formatMoney(subtotal);
+          if (checkoutBtn) checkoutBtn.disabled = false;
+          if (clearBtn) clearBtn.disabled = false;
+
+          if (store) {
+            store
+              .quote(list)
+              .then((quote) => {
+                const parts = ["Sous-total " + formatMoney(quote.subtotalCents)];
+                if (quote.discountCents > 0) parts.push("Remise look −" + formatMoney(quote.discountCents));
+                parts.push("Livraison " + (quote.shippingCents > 0 ? formatMoney(quote.shippingCents) : "offerte"));
+                parts.push("Total " + formatMoney(quote.totalCents));
+                totalEl.textContent = parts.join(" · ");
+                if (quote.issues && quote.issues.length) {
+                  totalEl.textContent += " — certains articles ne sont plus disponibles.";
+                }
+              })
+              .catch(() => {});
+          }
         }
 
         function add(items) {
           ensureCatalog();
-          if (!Array.isArray(items) || items.length === 0) return;
+          const store = cart();
+          if (!store || !Array.isArray(items) || items.length === 0) return;
 
+          const valid = [];
           for (const req of items) {
-            const id = Number(req.id);
-            const qty = Number(req.quantity || 1);
+            const raw = String((req && (req.variantId || req.id)) || "");
+            const id = /^\d+$/.test(raw) ? "v" + raw : raw;
             const found = variantMap.get(id);
-            if (!Number.isSafeInteger(id) || !found || !found.variant.a) {
-              throw new Error("Please choose an available size.");
+            if (!found || !found.variant.a) {
+              throw new Error("Choisissez une taille disponible.");
             }
-            const existing = entries.find((e) => e.id === id);
-            if (existing) {
-              existing.quantity = Math.min(20, existing.quantity + qty);
-            } else if (entries.length < 50) {
-              entries.push({ id, quantity: Math.min(20, Math.max(1, qty)) });
-            }
+            valid.push({ variantId: id, quantity: Math.max(1, Number(req.quantity) || 1) });
           }
 
-          saveEntries();
+          store.addEntries(valid);
           render();
-          toast(items.length === 1 ? "Piece saved to your styling bag" : "Look saved to your styling bag");
+          toast(valid.length === 1 ? "Pièce ajoutée au panier" : "Look ajouté au panier");
         }
 
         function remove(variantId) {
-          entries = entries.filter((e) => e.id !== variantId);
-          saveEntries();
+          const store = cart();
+          if (store) store.remove(variantId);
           render();
         }
 
-        function exportShortlist() {
-          ensureCatalog();
-          if (entries.length === 0) return;
-
-          const parts = [
-            "RUNWAY — STYLING SHORTLIST",
-            "Reference prices; no order or payment has been placed.",
-            ""
-          ];
-          for (const entry of entries) {
-            const found = variantMap.get(entry.id);
-            if (!found) continue;
-            const { item, variant } = found;
-            const sizeLabel = variant.o.join(" / ");
-            parts.push(`${item.name} · Size ${sizeLabel} · Quantity ${entry.quantity}\n${item.url}`);
+        function open() {
+          render();
+          if (!dialog) return;
+          if (typeof dialog.showModal === "function") {
+            if (!dialog.open) dialog.showModal();
+          } else {
+            dialog.setAttribute("open", "");
           }
-          const text = parts.join("\n\n");
-          const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = "runway-outfit-shortlist.txt";
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
 
         function init() {
           try {
             ensureCatalog();
-          } catch {
-            // handled on action
+          } catch (error) {
+            // Le catalogue embarqué sert de secours si l'API est indisponible.
           }
-          entries = loadEntries();
-          updateCounters();
+          if (cart()) cart().updateCartCount();
 
           const openBtn = document.getElementById("open-bag");
           const closeBtn = document.getElementById("close-bag");
 
-          if (openBtn && dialog) {
-            openBtn.addEventListener("click", () => {
-              render();
-              if (typeof dialog.showModal === "function") dialog.showModal();
-              else dialog.setAttribute("open", "");
-            });
-          }
-
-          if (closeBtn && dialog) {
-            closeBtn.addEventListener("click", () => dialog.close());
-          }
+          if (openBtn) openBtn.addEventListener("click", open);
+          if (closeBtn && dialog) closeBtn.addEventListener("click", () => dialog.close());
 
           if (dialog) {
             dialog.addEventListener("click", (e) => {
@@ -4176,13 +3696,27 @@
             itemsEl.addEventListener("click", (e) => {
               const btn = e.target.closest("[data-bag-remove]");
               if (!btn) return;
-              remove(Number(btn.dataset.bagRemove));
+              remove(btn.dataset.bagRemove);
             });
           }
 
-          if (exportBtn) {
-            exportBtn.addEventListener("click", exportShortlist);
+          if (checkoutBtn) {
+            checkoutBtn.addEventListener("click", () => {
+              window.location.href = "/checkout";
+            });
           }
+
+          if (clearBtn) {
+            clearBtn.addEventListener("click", () => {
+              const store = cart();
+              if (store) store.clear();
+              render();
+            });
+          }
+
+          document.addEventListener("rw:cart", () => {
+            if (dialog && dialog.open) render();
+          });
         }
 
         return { init, add, render, toast };
@@ -4517,7 +4051,7 @@
         }
 
         measureHeaderHeight() {
-          const selectors = ".shopify-section-group-header-group, #shopify-section-header, #shopify-section-announcement-bar";
+          const selectors = "[data-rw-header]";
           let total = 0;
           document.querySelectorAll(selectors).forEach((el) => {
             if (el.contains(this)) return;
@@ -5597,7 +5131,7 @@
 
           this.engage();
           card.dataset.touched = "1";
-          const vid = Number(card.dataset.selected);
+          const vid = card.dataset.selected || "";
           const panel = card.closest("[data-rw-panel]");
           const msg = panel ? panel.querySelector("[data-rw-msg]") : null;
           if (msg) msg.textContent = "";
@@ -5637,7 +5171,7 @@
           const pending = [];
 
           for (const card of cards) {
-            const vid = Number(card.dataset.selected);
+            const vid = card.dataset.selected || "";
             if (card.dataset.touched === "1" && vid) {
               ready.push({ card, id: vid });
             } else {
@@ -5810,6 +5344,21 @@
       }
 
       StylingBag.init();
+
+      /* Libellés boutique pilotés par les réglages D1 */
+      (() => {
+        const yearEl = document.querySelector("[data-store-year]");
+        if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+        document.querySelectorAll("[data-free-shipping]").forEach((el) => {
+          el.textContent = formatMoney(STORE.freeShippingThresholdCents || 0);
+        });
+        const noteEl = document.getElementById("bag-shipping-note");
+        if (noteEl) {
+          const free = formatMoney(STORE.freeShippingThresholdCents || 0);
+          noteEl.textContent =
+            "Livraison offerte dès " + free + " · retours gratuits sous 30 jours.";
+        }
+      })();
     })();
   </script>
 </body>
